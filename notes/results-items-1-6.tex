@@ -1,0 +1,107 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs,hyperref}
+\newcommand{\teich}{\mathcal{T}}
+\newcommand{\no}{\mathcal{N}}
+\newcommand{\sys}{\teich^{-}_{\varepsilon_t}}
+\newcommand{\de}{d_{\varepsilon_t}}
+\title{Results of six checks on the tax hypothesis}
+\date{26 November 2026}
+\begin{document}
+\maketitle
+
+\noindent\emph{Status: numerical experiments and Lean checks. Nothing here proves strong contraction in $(\sys,\de)$. The Finsler computations use a proxy for the length of the one-sided curve, explained in Section~\ref{sec:tax}.}
+
+\section*{Summary}
+\begin{enumerate}
+\item The Teichm\"uller norm is not exactly a sup norm in (base motion, motion of a two-sided curve $\beta$), but the deviation decays like $e^{-\text{depth}}$ and slow concurrent motion is nearly free. Concurrency holds up to a bounded additive cost.
+\item With a depth-dependent tax in the model, the projection spread stays bounded. The Lean hypotheses hold with a small bounded error once the confinement region is thickened by one step.
+\item On $\no_{1,3}$ the tax is about $0.31$ times the slice size $c$: $4.5\%$, $9.2\%$, $19.8\%$ for $c=0.15,0.3,0.6$.
+\item On $\no_{1,4}$ the cost per period exceeds the pinched value by about $0.28\,s$ when the puncture pair has relative separation $s$, and tends to $0$ with $s$.
+\item ``Conjectures P and G imply the tax hypothesis'' is now proved in Lean.
+\item The Lean theorem now handles nested taxed coordinates, and a two-coordinate model satisfies its hypotheses with zero error.
+\end{enumerate}
+One correction: the constant I calibrated in the Finsler code last time was off by a factor of $2$ (I had misattributed the curvature of Hempel's value). All previously reported quantities were ratios and are unaffected. The code now has an independent check through the modular $\lambda$ function.
+
+\section{Item 1: local concurrency}
+At the symmetric configuration of $\no_{1,4}$ (points $\pm a$, puncture pair at separation $s$), let $v_b$ be the base motion and $v_\beta$ a change of the pair separation, scaled so that $F(v_\beta)=F(v_b)$. Let $R=F(v_b+v_\beta)/F(v_b)$; a sup norm has $R=1$, a Euclidean norm $\sqrt2$.
+\begin{center}
+\begin{tabular}{c|ccccc}
+$s/a$ & $10^{-1}$ & $10^{-2}$ & $10^{-3}$ & $10^{-4}$ & $10^{-5}$\\\hline
+$R$ & $1.34$ & $1.25$ & $1.20$ & $1.17$ & $1.15$
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item $R-1\approx 0.52/\sqrt{\log(a/s)}$ across the whole range. Since the depth $u$ of $\beta$ satisfies $\log(a/s)\propto e^{2u}$, this is $R-1\propto e^{-u}$.
+\item For a slower dive, $F(v_b+\epsilon v_\beta)/F(v_b)-1$ is $0.003$ at $\epsilon=0.1$ and $0.017$ at $\epsilon=0.25$ (for $s/a=10^{-1}$), and ten times smaller at $s/a=10^{-3}$. The unit ball has a rounded corner.
+\item By convexity and the symmetry, a path that dives through depths $[u_0,u_1]$ while making base progress pays at most $\int_{u_0}^{u_1}(R(u)-1)\,du$ extra, which is bounded.
+\end{itemize}
+
+\section{Item 2: depth-dependent tax in the model}
+Tax rate $\kappa+\kappa_1(2^{-u/2}+2^{-v/2})$ with $\kappa=\kappa_1=0.25$, where $u,v$ are the depths of the two boundary curves.
+\begin{center}
+\begin{tabular}{c|c|ccc}
+height scale & largest ball spread & \multicolumn{3}{c}{error $K$ in the Lean hypotheses, by confinement margin}\\
+& & margin 0 & margin 1 & margin 2\\\hline
+8 & 2 & 5.7 & 0.07 & 0.00\\
+16 & 2 & 10.8 & 0.05 & 0.03\\
+24 & 2 & 15.8 & -- & --
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item Strong contraction in the model is unaffected: the spread is $2$ at every height.
+\item With the confinement region taken to be exactly the product region, the hypothesis \texttt{tax} fails by an amount growing with height. The offending points lie one step outside the region and barely inside the ball.
+\item Thickening the confinement region by one step makes the error small and bounded. So in applications the confinement region must be a neighbourhood of the product region.
+\end{itemize}
+
+\section{Item 3: the tax on $\no_{1,3}$}\label{sec:tax}
+$\psi$ is the braid of $(p_1,p_2,q)$ with matrix $\bigl(\begin{smallmatrix}0&-1\\1&4\end{smallmatrix}\bigr)$; it fixes $q$ and has Teichm\"uller translation length $\log(2+\sqrt3)=1.31696$. The \emph{slice of size $c$} is the set of configurations whose three points, in stereographic coordinates centred at their centroid, have root-sum-square radius $c$.
+
+\smallskip\noindent\textbf{Proxy.} The size $c$ stands in for the length of the one-sided curve $\delta$ around the cluster. It is not the hyperbolic length, so the numbers below are for this proxy, not for $\sys$ itself.
+
+\smallskip
+Closed paths of $\psi$ in the slice were optimized (16 geodesic segments, Gauss quadrature; the same discretization reproduces the exact length in the four-punctured sphere to $2\times10^{-7}$).
+\begin{center}
+\begin{tabular}{c|ccc}
+$c$ & $0.15$ & $0.3$ & $0.6$\\\hline
+translation length in the slice & $1.37576$ & $1.43858$ & $1.57834$\\
+tax $\kappa$ & $4.47\%$ & $9.24\%$ & $19.85\%$\\
+length if the size may exceed $c$ & $1.37568$ & $1.43851$ & $1.57834$
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item $\kappa\approx0.31\,c$, and $\kappa\to0$ as $c\to0$ (the lifted geodesic has ratio $1.0014$ at $c=0.005$).
+\item The optimum is within $10^{-3}$ of the lift of the Teichm\"uller geodesic.
+\item Allowing the cluster to grow beyond $c$ lowers the length by less than $10^{-4}$, with growth of at most $4\%$ in size. So the optimal path essentially runs along the boundary of the slice.
+\end{itemize}
+
+\section{Item 4: the same path on $\no_{1,4}$}
+Replace $q$ by a pair of punctures at separation $s\cdot c$ and integrate, along the optimal slice path for $c=0.3$, the quotient norm in which the internal motion of the pair (length and twist of $\beta$) is free at every instant.
+\begin{center}
+\begin{tabular}{c|cccc}
+$s$ & $0.1$ & $0.03$ & $0.01$ & $0.003$\\\hline
+excess over the pinched length & $2.70\%$ & $0.85\%$ & $0.28\%$ & $0.09\%$
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item The excess is positive and proportional to $s$ (about $0.28\,s$), so it is doubly exponentially small in the depth of $\beta$.
+\item A first attempt, holding the pair at fixed orientation and separation in my coordinates, gave excesses of $7\%$ to $47\%$. That was an artefact: it forces twisting around $\beta$. I mention it because the logs are in \texttt{sim/out}.
+\item This is a lower bound for the cost at fixed depth, and an estimate of it. I did not optimize the path itself in the five-dimensional space.
+\end{itemize}
+
+\section{Items 5 and 6: Lean}
+\begin{itemize}
+\item \texttt{ProductGate.lean}, theorem \texttt{tax\_of\_product\_gate}: the taxed product formula (P) and the gate property (G), together with a gate for the base point and a separation condition on $y$, imply the alternative required by \texttt{tax}, with error $4K$.
+\item \texttt{TaxedExtension.lean} now carries a slack parameter. \texttt{ballRobust} is the one-step theorem and \texttt{ballRobust\_tower} composes two extensions, which is the nested case. Further layers are repeated applications.
+\item In a model with two commuting taxed coordinates, both layers satisfy the Lean hypotheses with $K=0$ and the ball spread is $2$.
+\end{itemize}
+The simulation only covers coordinates that commute over one product region. A taxed coordinate that lives in a translated copy of the base (a branch further out in the tree) is not simulated.
+
+\section{What this changes}
+\begin{itemize}
+\item The uniformity worry is reduced to a quantitative statement that the experiments support: costs away from infinite depth of $\beta$ exceed the limiting cost by amounts that are summable in the depth, and concurrency costs a bounded amount.
+\item Conjecture P should be stated on a neighbourhood of the product region, with the confinement region thickened accordingly.
+\item Conjecture G remains untested. It is now the main unverified input.
+\end{itemize}
+
+\end{document}

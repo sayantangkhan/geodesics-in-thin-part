@@ -4,7 +4,7 @@ N_{1,p} is RP^2 minus p points.  Its orientation double cover is the Riemann sph
 the 2p points z_i and sigma(z_i), sigma(z) = -1/conj(z).  A tangent vector is a set of
 velocities of the z_i.  The Teichmuller norm is
 
-    F(v) = sup_q  2 pi * Re sum_j Res_{w_j}(q) * wdot_j  /  int |q| ,
+    F(v) = sup_q  pi * Re sum_j Res_{w_j}(q) * wdot_j  /  int |q| ,
 
 over quadratic differentials q = P(z) dz^2 / prod_j (z - w_j), deg P <= m - 4, with simple
 poles at the m = 2p punctures w_j.  (For a sigma-symmetric velocity the supremum over all
@@ -117,17 +117,17 @@ class Config:
         return float(self.omega @ np.abs(self.B @ c))
 
     def pairing_vector(self, wdot):
-        """A with  2 pi * Re sum_j Res_j(q) wdot_j = Re sum_k c_k A_k.
+        """A with  pi * Re sum_j Res_j(q) wdot_j = Re sum_k c_k A_k.
 
-        The constant 2 pi is calibrated against the known Teichmuller metric of the
-        four-punctured sphere (see finsler_check.py)."""
+        With this constant F is the Teichmuller norm (distance = (1/2) log K), which on the
+        four-punctured sphere is half the curvature -1 hyperbolic metric; see finsler_check.py."""
         w = self.w
         diff = w[:, None] - w[None, :]
         np.fill_diagonal(diff, 1.0)
         res_scale = np.asarray(wdot, dtype=complex) / np.prod(diff, axis=1)
-        return 2 * np.pi * np.array([np.sum(w**k * res_scale) for k in range(self.D + 1)])
+        return np.pi * np.array([np.sum(w**k * res_scale) for k in range(self.D + 1)])
 
-    def norm(self, wdot, extra_constraints=()):
+    def norm(self, wdot, extra_constraints=(), starts=3):
         """Teichmuller norm of the tangent vector wdot.  `extra_constraints` are tangent
         vectors that q must annihilate (this computes the quotient norm modulo them)."""
         K = self.D + 1
@@ -157,7 +157,7 @@ class Config:
             return float(self.omega @ ap), np.concatenate([gre, gim]) @ null
 
         best = None
-        for seed in range(3):
+        for seed in range(starts):
             t0 = np.zeros(null.shape[1]) if seed == 0 else np.random.default_rng(seed).normal(size=null.shape[1]) * 0.3
             r = minimize(fg, t0, jac=True, method="BFGS", options={"gtol": 1e-10, "maxiter": 2000})
             if best is None or r.fun < best:
