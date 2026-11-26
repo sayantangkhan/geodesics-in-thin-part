@@ -101,12 +101,50 @@ A uniform tax, by contrast, makes P plausible by the same mechanism as in the Te
 
 The second risk is nesting. The Lean theorem treats one taxed coordinate over an untaxed base. A point may carry progress for several mapping classes with overlapping supports. I expect an induction on complexity, but have not set it up.
 
-\section{A concrete test}
+\section{A Finsler computation on $\no_{1,4}$}
 
-Your low-genus Finsler computation gave the tax for one example. The same computation, carried out at several points of the product region (thick, and with a two-sided boundary curve of $Z$ at several lengths), would answer Question U:
+I computed the Teichm\"uller norm numerically in the smallest case where Question~U has content. The code is in \texttt{sim/src/thin\_part\_sim/finsler*.py}.
+
+\subsection*{Setup}
+$\no_{1,4}$ is $\mathbb{RP}^2$ minus four points. Three ``points'' $p_1,p_2,q$ lie in a small disc bounded by the one-sided curve $\delta$, and $\psi$ braids them. The point $q$ is a pair of punctures at separation $s$; the two-sided curve $\beta$ encircles the pair. As $s\to0$ the curve $\beta$ is pinched and the surface becomes $\no_{1,3}$.
+
+At the configuration $p_1=a$, $p_2=-a$, pair at $\pm\tfrac{s}{2}e^{i\theta}$, which lies on the axis of $\psi$ and has a $\mathbb{Z}/2$ symmetry, take the tangent vector $v$ in which the pair moves rigidly. By the symmetry, $v$ is tangent to the level set of the length of $\delta$. Let
+\[
+  \eta(s)=\frac{F_{\no_{1,4}}(v)}{F_{\no_{1,3}}(v)}-1
+\]
+be the relative excess of its Teichm\"uller norm over the norm of the same motion in the pinched surface.
+
+\subsection*{Validation}
+After calibrating one overall constant, the code reproduces the Teichm\"uller metric of the four-punctured sphere at $-1$ (Hempel's value $4\pi^2/\Gamma(1/4)^4$) to ten digits, satisfies M\"obius covariance at two other points to $10^{-8}$, and is stable under rotation of the sphere and refinement of the quadrature to $10^{-6}$.
+
+\subsection*{Result}
+Over twelve combinations of $a\in\{0.3,0.15\}$, pair orientation and direction of motion:
+\begin{center}
+\begin{tabular}{c|c}
+$s/a$ & $\eta$ (range over the twelve cases)\\\hline
+$10^{-1}$ & $0.95\%$ to $1.4\%$\\
+$10^{-2}$ & $0.11\%$ to $0.13\%$\\
+$10^{-4}$ & $0.005\%$ to $0.008\%$
+\end{tabular}
+\end{center}
 \begin{itemize}
-\item if the tax is the same at all of them, up to an error that does not grow with $n$, P is supported and the next step is to try to prove P and G;
-\item if it varies, the model in the simulation is wrong in an essential way, and strong contraction in $\de$ becomes doubtful.
+\item $\eta(s)>0$ in every case. This is forced: forgetting a puncture is holomorphic, so it cannot increase Teichm\"uller norms.
+\item $\eta(s)$ decays like a power of $s$, with fitted exponent about $0.8$. The depth of $\beta$ in Teichm\"uller distance grows only like $\tfrac12\log\log(1/s)$, so as a function of depth the excess is doubly exponentially small.
+\item Allowing the pair to move internally and the cluster to rescale changes $\eta$ by less than $10^{-11}$, as the symmetry predicts.
+\item Values of $\eta$ below about $10^{-6}$ are at the level of the quadrature error.
+\end{itemize}
+
+\subsection*{What it says about Question U}
+\begin{itemize}
+\item There is no cheap zone at finite depth of $\beta$. The cheapest place for $\psi$-progress is infinitely deep, so the detour scenario of the previous section is not what the computation shows.
+\item The excess is summable in the depth. If $\psi$-progress and diving in $\beta$ can be done concurrently, a path pays a bounded total extra cost from any starting depth, and the displacement of $\psi$ is uniform up to an additive constant.
+\item Concurrency is part of Conjecture~P and is not tested here. Without it the error could still grow like $\log n$.
+\end{itemize}
+
+\subsection*{Limits}
+\begin{itemize}
+\item This is a local norm at one symmetric point of the axis, for two cluster radii. It is not the optimized translation length of $\psi$ in $\sys$.
+\item It measures how the cost of base motion depends on the depth of $\beta$. It does not measure the tax itself, which vanishes to first order at this symmetric point.
 \end{itemize}
 
 \end{document}
