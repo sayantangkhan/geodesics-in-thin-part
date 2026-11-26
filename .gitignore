@@ -280,3 +280,15 @@ TSWLatexianTemp*
 /arxiv-submission.tar.gz
 web/
 /edits-2.pdf
+
+## Nix
+/result
+/result-*
+.direnv/
+
+## External paper draft (not ours to distribute)
+/external-paper/
+
+## Lean build artifacts
+.lake/
+lean/**/build/

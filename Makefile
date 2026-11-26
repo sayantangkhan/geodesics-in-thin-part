@@ -9,7 +9,7 @@ clean:
 
 web:
 	mkdir ./web/
-	cp ./main.pdf ./web/${filename}
+	cp ./build/main.pdf ./web/${filename}
 	echo "Link to latest <a href="${filename}">compiled pdf</a>." > ./web/index.html
 
 arxiv: build-pdf
