@@ -292,3 +292,11 @@ web/
 ## Lean build artifacts
 .lake/
 lean/**/build/
+
+## Python simulation
+sim/.venv/
+sim/out/
+__pycache__/
+
+## macOS
+.DS_Store

@@ -1,0 +1,80 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs,hyperref}
+\newcommand{\teich}{\mathcal{T}}
+\newcommand{\no}{\mathcal{N}}
+\newcommand{\sys}{\teich^{-}_{\varepsilon_t}(\no_g)}
+\newcommand{\de}{d_{\varepsilon_t}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newtheorem*{keylemma}{Key Lemma (unproven)}
+\title{A test case for the Key Lemma}
+\date{26 November 2026}
+\begin{document}
+\maketitle
+
+\noindent\emph{Status: everything below is heuristic. None of it has been written out carefully or formalized.}
+
+\section{Where we are}
+
+Fix one pseudo-Anosov with Teichm\"uller axis $A$, and take $\varepsilon_t$ small enough that $A$ lies in $\sys$, the set where no one-sided curve is shorter than $\varepsilon_t$. Write $d_T$ for the Teichm\"uller metric and $\de$ for the induced path metric on $\sys$, so $d_T \le \de$.
+
+The reduction from the previous message: $A$ is strongly contracting in $(\sys, \de)$ provided the following holds.
+
+\begin{keylemma}
+There is a constant $C$ such that $\de(x, A) \le d_T(x, A) + C$ for all $x \in \sys$.
+\end{keylemma}
+
+Your intuition was that this could only fail when $x$ lies where a two-sided multicurve is very thin and the geodesic from $x$ to its nearest point on $A$ is forced deep into a one-sided thin region. Before that scenario, there is a simpler test case that I think threatens the Key Lemma, with $x$ thick and no two-sided curve short anywhere.
+
+\section{Test case: a pseudo-Anosov on the complement of a one-sided curve}
+
+Let $\gamma$ be a one-sided curve, $W = \no_g \setminus \gamma$, and $\psi$ a mapping class that is pseudo-Anosov on $W$ with stretch factor $\lambda$. Take $x = \psi^n o$ with $o$ thick.
+
+\begin{itemize}
+\item \textbf{In $d_T$.} We have $d_T(o, \psi^n o) = n\log\lambda + O(1)$, by diving into the region where $\gamma$ is short and using the product region theorem. The Teichm\"uller geodesic is forced into the one-sided thin region for essentially its whole length.
+\item \textbf{What the Key Lemma would force.} Assume $\psi^n o$ projects to a bounded part of the axis $A$ (plausible, not checked). Then the lemma gives
+\[
+  \de(o, \psi^n o) \le n\log\lambda + C .
+\]
+So the stable translation length of $\psi$ in $\de$ would have to equal $\log\lambda$ exactly.
+\end{itemize}
+
+Your weak convexity theorem only gives $(1+\varepsilon_d)\log\lambda$ for that translation length, so the test is whether the extra factor is really there.
+
+\section{Why I suspect the extra factor is there}
+
+Let $F^u, F^s$ be the invariant foliations of $\psi$, and set
+\[
+  E_u = \tfrac12 \log \Ext(F^u), \qquad E_s = \tfrac12 \log \Ext(F^s).
+\]
+Each changes by exactly $n\log\lambda$ between $o$ and $\psi^n o$, and each is $1$-Lipschitz for $d_T$ (Kerckhoff's formula).
+
+\begin{enumerate}
+\item A unit tangent vector changes $E_u$ at full rate only in the Teichm\"uller direction of the Hubbard--Masur differential with horizontal foliation $F^u$. This uses strict convexity of the Teichm\"uller norm. The same holds for $E_s$.
+\item Those two directions can never coincide on $\no_g$: a single quadratic differential would have horizontal foliation $F^u$ and vertical foliation $F^s$, but the two do not fill, since both miss $\gamma$.
+\item So at every point, any direction loses a definite amount against $E_u$ or against $E_s$. On a set that is compact modulo $\psi$, the loss is uniform, and a path confined to such a set has length at least $(1+\kappa)\, n \log\lambda$ for some $\kappa > 0$.
+\end{enumerate}
+
+The set where $\ell_\gamma \in [\varepsilon_t, M]$ and the $W$-part stays near the axis of $\psi|_W$ is compact modulo $\psi$. That is where the clamped path from your weak convexity proof lives.
+
+So a path in $\sys$ from $o$ to $\psi^n o$ with only additive loss would have to spend almost all of its time outside every such set. That leaves two routes:
+\begin{itemize}
+\item $\gamma$ very long, or
+\item the $W$-part far from the $\psi$-axis, which includes two-sided curves being short.
+\end{itemize}
+I cannot rule either out, but neither looks efficient to me.
+
+\section{How this relates to your intuition}
+
+It is close to the reverse. In this example the two-sided thin regions are not where the lemma fails; they are one of the only places an additive-cost path could hide. If no such path exists, the Key Lemma already fails at thick points, with distortion growing linearly in $n$.
+
+If the Key Lemma is false, strong contraction is not necessarily lost: the lemma was only a sufficient condition. In this example the $\de$-geodesics from $\psi^n o$ to $A$ plausibly all run back along the clamped $\psi$-axis and pass near $o$, so the projection would not drift even though distances are distorted. The right target would then be a \emph{funnelling statement} (near-shortest paths to $A$ from a given point all pass through a bounded region), not an additive distance bound.
+
+\section{Question for you}
+
+I would hold off on the Lean formalization until this is settled, since it decides which statement to formalize.
+
+\medskip
+\noindent\textbf{Do you know, or can you see quickly, whether the translation length of such a $\psi$ on $(\sys, \de)$ is exactly $\log\lambda$ or strictly larger?}
+
+\end{document}

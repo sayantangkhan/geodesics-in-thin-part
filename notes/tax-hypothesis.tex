@@ -1,0 +1,112 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs,hyperref}
+\newcommand{\teich}{\mathcal{T}}
+\newcommand{\no}{\mathcal{N}}
+\newcommand{\sys}{\teich^{-}_{\varepsilon_t}}
+\newcommand{\de}{d_{\varepsilon_t}}
+\newcommand{\Mz}{M^0_\psi}
+\newtheorem*{conjP}{Conjecture P (taxed product formula)}
+\newtheorem*{conjG}{Conjecture G (gate)}
+\newtheorem*{question}{Question U (uniform tax)}
+\title{The tax hypothesis for $(\sys,\de)$}
+\date{26 November 2026}
+\begin{document}
+\maketitle
+
+\noindent\emph{Status: this note states a conjecture. The implication ``conjecture $\Rightarrow$ strong contraction'' is machine-checked only in the abstract form of} \texttt{lean/ThinPart/TaxedExtension.lean}\emph{; the translation between that abstract form and the statements below is a sketch.}
+
+\section{Where the hypothesis sits}
+
+The Lean development proves: if a space is obtained from a base, in which balls missing the axis have bounded projection, by adding a \emph{taxed, confined} coordinate, then the axis is strongly contracting. Four structural hypotheses are assumed. Three are mild or already addressed:
+\begin{itemize}
+\item \texttt{base\_lipschitz}: forgetting taxed progress does not increase distance;
+\item \texttt{untaxed\_height}: for points with no taxed progress, distance to the axis is its base value;
+\item \texttt{confined}: follows from the confinement lemma (\texttt{Confinement.lean}) plus bounded combinatorics of the axis.
+\end{itemize}
+The fourth, \texttt{tax}, is the real metric assumption. This note says what it means for $(\sys,\de)$.
+
+\section{Setting}
+
+\begin{itemize}
+\item $A\subset\sys$ is the Teichm\"uller axis of a fixed pseudo-Anosov, $o\in A$.
+\item $\psi$ is a mapping class that is pseudo-Anosov on a subsurface $Z$ whose boundary contains a one-sided curve $\delta$. Its Teichm\"uller translation length is $\tau_T=\log\lambda$.
+\item $\tau_\varepsilon=\lim_n \de(o,\psi^n o)/n$ is its translation length in $\de$. By your Finsler computation $\tau_\varepsilon>\tau_T$; write $\tau_\varepsilon=(1+\kappa)\tau_T$. This $\kappa$ is the \emph{tax}.
+\item $M_\psi=\{x\in\sys : \de(x,\psi x)\le\tau_\varepsilon+c\}$ is the coarse minimal set of $\psi$ in $\sys$. It plays the role of the product region over which $\psi$-progress is a coordinate.
+\item $\Mz\subset M_\psi$ is the \emph{zero-progress slice}: points of $M_\psi$ whose projection to the curve complex of $Z$ is within $r_0$ of that of $o$. Every point of $M_\psi$ is, up to bounded error, $\psi^n w$ with $w\in\Mz$, and $n$ is determined up to bounded error.
+\item A point $y\in\sys$ has \emph{zero progress} if its projection to the curve complex of $Z$ is within $r_0$ of that of $o$. By the confinement lemma this includes $A$ and every point where a staircase curve crossing $Z$ is short.
+\end{itemize}
+
+\section{The conjecture}
+
+Let $\Phi(s,n)$ be a function that is nondecreasing in $s$ and such that $\Phi(s,n)-s$ is nonincreasing in $s$. Two candidates:
+\[
+  \Phi_1(s,n)=\max\bigl(s,\ \tau_\varepsilon|n|\bigr),
+  \qquad
+  \Phi_2(s,n)=\max\bigl(s,\ \tau_T|n|\bigr)+(\tau_\varepsilon-\tau_T)|n| .
+\]
+$\Phi_1$ is a sup metric with the $\psi$-coordinate rescaled; $\Phi_2$ is the rule used in the simulation, where the tax is paid on top of the sup. Either works for the argument.
+
+\begin{conjP}
+There is $K$ such that for all $w,e\in\Mz$ and all $n\in\mathbb{Z}$,
+\[
+  \bigl|\,\de(\psi^n w,\,e)-\Phi\bigl(\de(w,e),\,n\bigr)\bigr|\le K .
+\]
+\end{conjP}
+
+\begin{conjG}
+There is $K$ such that for all $w\in\Mz$, all $n$, and every zero-progress point $y\in\sys$, there is $e\in\Mz$ with
+\[
+  \de(\psi^n w,\,y)\ \ge\ \de(\psi^n w,\,e)+\de(e,\,y)-K .
+\]
+\end{conjG}
+
+In words:
+\begin{itemize}
+\item \textbf{P}: inside the minimal set, $\psi$-progress and motion in the zero-progress slice combine like a sup metric, with $\psi$-progress charged at the taxed rate. Progress cannot be traded against base motion for a discount.
+\item \textbf{G}: to get from a point with $\psi$-progress to any point with none, a path must first undo the progress inside the minimal set, and only then leave. There is no shortcut that undoes progress on the way out.
+\end{itemize}
+
+\section{Why P and G give the Lean hypothesis}
+
+Take $x=\psi^n w$, the base point $b(x)=w$, and let the confinement region of $x$ be a $K'$-neighbourhood of $M_\psi$. Let $y$ be a zero-progress point outside it, $e$ the gate from G, $s=\de(w,e)$, and $s^\ast$ the distance from $w$ to the point where its route to $A$ leaves $\Mz$.
+\begin{itemize}
+\item If $s\ge s^\ast$: monotonicity of $\Phi$ in $s$ gives $\de(x,y)\ge\de(x,A)+\de(e,y)-O(K)\ge\de(x,A)$, the first alternative of \texttt{tax}.
+\item If $s\le s^\ast$: since $\Phi(s,n)-s$ is nonincreasing, $\de(x,A)-\de(w,A)\le\de(x,y)-\de(w,y)+O(K)$, the second alternative.
+\end{itemize}
+This is a sketch and is not formalized. In the simulated model both alternatives were checked directly and hold with zero error.
+
+\section{What is automatic and what is not}
+
+\begin{itemize}
+\item $\de(\psi^n w,w)\ge\tau_\varepsilon|n|$ holds by definition of translation length. So the lower bound in P is automatic when $e=w$.
+\item For $e$ far from $w$ the triangle inequality only gives $\de(\psi^n w,e)\ge\tau_\varepsilon|n|-\de(w,e)$. P asks for $\max$, not a difference. In the Teichm\"uller metric this is Minsky's product region theorem. For $\de$ it is new.
+\item G is the metric counterpart of the confinement lemma. Confinement says a zero-progress point cannot be \emph{at} a place with large progress. G says a path cannot \emph{cut the corner}.
+\end{itemize}
+
+\section{How it could fail}
+
+The main risk I see is a \emph{non-uniform tax}.
+
+\begin{question}
+Is the displacement $\de(w,\psi w)$ within a bounded additive error of $\tau_\varepsilon$ for \emph{every} point $w$ of the product region of $\partial Z$, or is $\psi$-progress cheaper in some parts of it, for instance deep in the region where a two-sided component of $\partial Z$ is very short?
+\end{question}
+
+If the tax varies with position, then:
+\begin{itemize}
+\item $M_\psi$ is only the low-tax part of the product region, and P cannot hold on the whole region with a single $\Phi$;
+\item a near-shortest path from a taxed point may first travel to a low-tax zone, undo its progress there, and come back. Whether such detours end at a bounded set of points of $A$ is exactly the contraction question again.
+\end{itemize}
+A uniform tax, by contrast, makes P plausible by the same mechanism as in the Teichm\"uller metric.
+
+The second risk is nesting. The Lean theorem treats one taxed coordinate over an untaxed base. A point may carry progress for several mapping classes with overlapping supports. I expect an induction on complexity, but have not set it up.
+
+\section{A concrete test}
+
+Your low-genus Finsler computation gave the tax for one example. The same computation, carried out at several points of the product region (thick, and with a two-sided boundary curve of $Z$ at several lengths), would answer Question U:
+\begin{itemize}
+\item if the tax is the same at all of them, up to an error that does not grow with $n$, P is supported and the next step is to try to prove P and G;
+\item if it varies, the model in the simulation is wrong in an essential way, and strong contraction in $\de$ becomes doubtful.
+\end{itemize}
+
+\end{document}

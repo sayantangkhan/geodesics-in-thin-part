@@ -1,0 +1,95 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs,hyperref}
+\newcommand{\teich}{\mathcal{T}}
+\newcommand{\no}{\mathcal{N}}
+\newcommand{\sys}{\teich^{-}_{\varepsilon_t}}
+\newcommand{\de}{d_{\varepsilon_t}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\title{Strong contraction in $\de$: a plan, and what a toy model can test}
+\date{26 November 2026}
+\begin{document}
+\maketitle
+
+\noindent\emph{Status: heuristic throughout. The ``sup-metric model'' below is a coarse picture of product regions; nothing here is proved, and Section~\ref{sec:retract} retracts a condition I proposed in the last message.}
+
+\section*{Summary}
+\begin{itemize}
+\item The sufficient condition from my last message (integrable decay of $\|dt\|$) is false in product regions. The right quantity is the \emph{net} drift of the projection, not the integral of its gradient.
+\item In the sup-metric model, net drift is a count of ``dominance switches'' between thin two-sided curves. With no slack in path length there are at most $\xi$ switches ($\xi$ = maximal number of disjoint two-sided curves). With multiplicative slack $\eta$ the model allows about $2\log\rho/\log(2/\eta)$ switches at height $\rho$.
+\item So multiplicative distortion is exactly what could produce unbounded (logarithmic) drift. Strong contraction in $\de$ may be \textbf{false} when two disjoint two-sided curves exist. The dangerous configuration is the one you described.
+\item For $\no_{1,3}$ no two disjoint two-sided curves exist. There I expect $(\sys,\de)$ to be Gromov hyperbolic, which would give strong contraction by a quasi-isometry-invariant argument.
+\item Proposed order: (1) simulate the sup-metric model to decide true versus false; (2) prove the $\no_{1,3}$ case via hyperbolicity; (3) only then attack or refute the general case.
+\end{itemize}
+
+\section{Setup}
+$A$ is the Teichm\"uller axis of a fixed pseudo-Anosov, lying deep inside $\sys$. $F^\pm$ are its foliations, $E_\pm=\tfrac12\log\Ext(F^\pm)$ and $t=\tfrac12(E_--E_+)$. Write $\rho(x)=d_T(x,A)$ for the height of $x$. In $d_T$, $t$ agrees coarsely with closest-point projection to $A$, and far from $A$ one has $E_\pm \approx \rho \mp t$.
+
+Weak convexity gives $\de \le (1+\eta) d_T + K$ on $\sys$, and we now know the factor $(1+\eta)$ is genuinely there.
+
+\section{The sup-metric model of a product region}
+Where a two-sided multicurve $\beta_1,\dots,\beta_k$ is short, Minsky's theorem says $d_T$ is, up to an additive constant, the sup of the distances in the factors $\mathbb{H}_{\beta_1},\dots,\mathbb{H}_{\beta_k}$ and the base. Extremal length behaves like a sum of contributions from the factors, so
+\[
+  E_\pm \;\approx\; \max_j E^j_\pm , \qquad E^j_\pm \approx \rho_j \mp t_j ,
+\]
+where $\rho_j$ is the depth in factor $j$ and $t_j$ is the projection parameter that factor $j$ ``sees''. The $t_j$ differ from each other by bounded amounts (consistent with Minsky's contraction constant).
+
+Consequently $t \approx t_j$ where $j$ is the \emph{dominant} factor, the one with largest depth. Across a \emph{wall} $\{\rho_i=\rho_j\}$ the value of $t$ jumps from $t_i$ to $t_j$.
+
+\section{Retraction: the gradient condition is false}\label{sec:retract}
+Walls extend to arbitrary height, and $t$ changes by a definite amount $|t_i-t_j|$ across a strip of bounded width around each wall. So $\|dt\|$ does not decay with height near a wall, and the condition ``$\|dt\|\le f(\rho)$ with $f$ integrable'' fails. It was also the wrong thing to ask for: a path that crosses one wall back and forth has large $\int\|dt\|$ but no net drift. What matters is the net change of $t$ along a path.
+
+\section{Counting dominance switches}
+Consider a path descending from height $\rho$ towards $A$. Each factor's depth is $1$-Lipschitz along the path and never exceeds the current height.
+
+\subsection*{No slack} If the path has length exactly equal to its height drop, a factor that was once dominant must decay at maximal rate for the rest of the path, so it is still short at every later switch. All curves that were ever dominant are simultaneously short, hence pairwise disjoint. So there are at most $\xi$ switches and the drift of $t$ is bounded. This is the model's version of Minsky's theorem.
+
+\subsection*{Slack $\eta$} Suppose the path may use length $(1+\eta)\times$(height drop). Now an old curve can be fully released before a new one that crosses it starts to get short. Take curves $\gamma_0,\gamma_1,\gamma_2,\dots$ with $\gamma_j$ disjoint from $\gamma_{j+1}$ (a path in the curve complex running along the axis), and let $\gamma_j$ be dominant at height $q^j\rho$. Releasing $\gamma_{j-1}$ before $\gamma_{j+1}$ rises needs
+\[
+  1+\eta \;\ge\; \frac{1+q^2}{1-q^2}, \qquad\text{i.e.}\qquad q\approx\sqrt{\eta/2}.
+\]
+This gives about $2\log\rho/\log(2/\eta)$ switches. If the jumps $t_{\gamma_{j+1}}-t_{\gamma_j}$ have a consistent sign, which following the axis in the curve complex should arrange, the drift of $t$ is of order $\log\rho$.
+
+This matches the general upper bound from last time, $O(\log(\eta\rho)/\log(1/\eta))$, which suggests that bound is sharp for paths with slack.
+
+\section{What this means for $\de$}
+The staircase above is a statement about the $d_T$-projection $t$ along paths with slack. It does not yet contradict strong contraction in $\de$, which concerns the $\de$-closest-point projection. For points $x$ whose direct route to $A$ (un-thin one curve) lies in $\sys$, that route has length $\rho+O(1)$, the $\de$-ball around $x$ has no slack, and nothing goes wrong.
+
+Failure would need a point $x$ such that:
+\begin{enumerate}
+\item $x$ is deep in a two-sided thin region;
+\item the efficient routes from $x$ to $A$ are blocked by a one-sided thin region, so $\de(x,A)\ge(1+\eta')\rho$ for a definite $\eta'>0$;
+\item staircases through two-sided thin regions are then the cheapest routes, and they are available in both directions along the axis, ending about $\log\rho$ apart.
+\end{enumerate}
+Near such an $x$ the $\de$-projection would jump by about $\log\rho$. This is the configuration you named: a two-sided multicurve very thin at $x$, and the geodesic to the nearest point forced deep into a one-sided thin region. I cannot tell from the coarse model whether it is realizable.
+
+\section{The case $\no_{1,3}$}
+For a pants decomposition of $\no_{g,p}$ with $P_1$ one-sided and $P_2$ two-sided curves, $\#P_1+2\#P_2=3g-6+2p$. For $\no_{1,3}$ this is $3$, so a multicurve has at most one two-sided curve: there are no walls between two annular factors and no staircases. Moreover the base of a two-sided product region is $\teich(\no_{1,2})\cong\mathbb{R}$, whose two ends are both one-sided thin and so are cut off in $\sys$.
+
+So $\sys(\no_{1,3})$ should look like a thick part with rank-one cusps $\mathbb{H}_\beta\times(\text{compact})$. The mapping class group of $\no_{1,3}$ is virtually free (it is the Markoff--Hurwitz group of Vieta flips, as in Section~8 of Choi--Kim), so I expect $(\sys(\no_{1,3}),\de)$ to be quasi-isometric to a cusped space of a relatively hyperbolic group, hence Gromov hyperbolic.
+
+Gromov hyperbolicity is a quasi-isometry invariant of geodesic spaces, and in a hyperbolic geodesic space every loxodromic axis is strongly contracting. So this route is immune to the multiplicative distortion. It would give a clean theorem for $\no_{1,3}$, though your paper is about closed $\no_g$, where it does not apply.
+
+\section{What can be tested numerically}
+\subsection*{Tier 1: simulate the sup-metric model (hours)}
+Build a discrete model: a graph whose vertices carry depth coordinates for a chosen family of curves, sup-metric edge lengths, an axis, a disjointness pattern for two-sided curves, and blocked regions for one-sided curves. Run shortest-path searches and measure how far apart the endpoints of near-shortest paths from $x$ to $A$ can be, as a function of the height of $x$.
+\begin{itemize}
+\item It tests the staircase mechanism and the blocked-route scenario directly, at heights large enough to see $\log\rho$ growth.
+\item Its fidelity is only as good as the model. A positive finding is a candidate counterexample to be realized in Teichm\"uller space; a negative one points at the obstruction a proof should use.
+\end{itemize}
+
+\subsection*{Tier 2: the real Finsler metric on $\teich(\no_{1,3})$ (days to weeks)}
+$\no_{1,3}$ is $\mathbb{RP}^2$ minus three points; its double cover is a six-punctured sphere with antipodal symmetry, and $\teich(\no_{1,3})$ has dimension $3$. The Teichm\"uller norm is computable from $L^1$ norms of symmetric quadratic differentials $P(z)/\prod(z-z_i)$, a three-parameter family. If your earlier Finsler computation was of this kind it could be reused.
+\begin{itemize}
+\item It can confirm the multiplicative distortion and check the model's assumptions (additivity of extremal length, the jump of $t$ across a wall).
+\item It cannot test staircases, because $\no_{1,3}$ has none, and it cannot reach heights where bounded and $\log\rho$ are distinguishable.
+\end{itemize}
+
+\section{Proposed order of work}
+\begin{enumerate}
+\item Tier 1 simulation, aimed at the three-condition scenario above, to form a conjecture: true or false in general.
+\item Prove strong contraction for $\no_{1,3}$ via hyperbolicity. This is the part most likely to yield a theorem.
+\item If the model says false, try to realize the counterexample in $\no_{2,2}$ or $\no_4$; the paper should then state its dynamical results in $d_T$. If it says true, extract the mechanism (a bound on switches that survives slack) and attempt the general proof.
+\end{enumerate}
+
+\end{document}
