@@ -1,0 +1,108 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newcommand{\teich}{\mathcal{T}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}[lemma]{Proposition}
+\newtheorem{cor}[lemma]{Corollary}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\title{The entry lemma, carefully}
+\date{27 November 2026}
+\begin{document}
+\maketitle
+
+\noindent\emph{Status. Every step is proved here. Formalized in Lean: Lemma~\ref{lem:stage} (\texttt{LogContraction.lean}), Lemma~\ref{lem:far} (\texttt{far\_path\_projection}) and the absorption step of Proposition~\ref{prop:far} (\texttt{entry\_arith}), both in \texttt{EntryLemma.lean}. The assembly of Proposition~\ref{prop:far} and the corollaries are proved on paper only. This replaces Lemma~1 of \texttt{genericity-yang-log.tex}, whose proof had a loosely written step; the statement here has coefficient $3c$ where that one had $2c$ and $4c$.}
+
+\section{Setting and constants}
+$(X,d)$ is a geodesic metric space, $A\subset S\subset X$, and $d_S$ is a geodesic metric on $S$ with
+\begin{equation}\label{eq:comp} d\le d_S\le(1+\kappa)\,d+t\qquad\text{on }S\times S,\qquad\kappa>0,\ t\ge0. \end{equation}
+$\pi\colon X\to A$ is a $d$-nearest point projection with $\pi a=a$ for $a\in A$, and $A$ is $C_0$-strongly contracting for $d$:
+\begin{equation}\label{eq:contr} d(x,y)<d(x,A)\ \Longrightarrow\ d(\pi x,\pi y)\le C_0 .\end{equation}
+Nearest points are assumed to exist ($A$ closed, both metrics proper). Notation: $h(z)=d(z,A)$, $D_z=d_S(z,A)$, $\log^+=\max(\log,0)$,
+\[ c=\frac{C_0}{\log(1+1/\kappa)},\qquad D^*=4C_0(1+\kappa). \]
+In the application $X=\teich(\mathcal N)$, $d$ is the Teichm\"uller metric, $A$ is a translate of a pseudo-Anosov quasi-axis, and \eqref{eq:comp} is weak convexity. Only $c$ multiplies logarithms below; $t$ enters additive constants only.
+
+Two immediate consequences. First, for $z\in S$,
+\begin{equation}\label{eq:h} h(z)\le D_z\le(1+\kappa)h(z)+t ,\end{equation}
+the second inequality by applying \eqref{eq:comp} to $z$ and $\pi z$. Second, $\pi$ is coarsely Lipschitz:
+\begin{equation}\label{eq:cl} d(\pi x,\pi y)\le 4\,d(x,y)+C_0 .\end{equation}
+Indeed if $d(x,y)<h(x)$ use \eqref{eq:contr}; otherwise $h(x)\le d(x,y)$, $h(y)\le2d(x,y)$, and $d(\pi x,\pi y)\le h(x)+d(x,y)+h(y)$.
+
+\section{Two estimates along a path}
+Let $\sigma\colon[0,L]\to S$ be $1$-Lipschitz for $d_S$, hence for $d$.
+
+\begin{lemma}[Stages]\label{lem:stage}
+If $D_{\sigma(0)}\ge t+2$ then for all $0\le s\le\min(L,\,D_{\sigma(0)}-t-2)$,
+\[ d(\pi\sigma(0),\pi\sigma(s))\le c\log^+D_{\sigma(0)}+C_0 .\]
+\end{lemma}
+\begin{proof}
+Apply \texttt{log\_contraction} with $R=D_{\sigma(0)}-1$: its hypotheses are \eqref{eq:contr}, $d\le d_S$, \eqref{eq:h}, that $D$ is $1$-Lipschitz for $d_S$, and $R<D_{\sigma(0)}$, $t+1\le R$. It gives the bound $\bigl(\log(R-t)/\log(1+1/\kappa)+1\bigr)C_0$ for $s\le R-t-1$.
+\end{proof}
+
+\begin{lemma}[Far paths]\label{lem:far}
+If $h(\sigma(s))\ge H>0$ for all $s\in[a,b]$, then
+$d(\pi\sigma(a),\pi\sigma(b))\le C_0\bigl(2(b-a)/H+1\bigr)$.
+\end{lemma}
+\begin{proof}
+Cut $[a,b]$ into $\lceil 2(b-a)/H\rceil$ pieces of length at most $H/2$. On a piece starting at $s'$, every point is at $d$-distance at most $H/2<h(\sigma(s'))$ from $\sigma(s')$, so \eqref{eq:contr} applies.
+\end{proof}
+
+\begin{lemma}[Nearest points in the two metrics]\label{lem:near}
+Let $x\in S$ and let $a_x\in A$ be a $d_S$-nearest point. Then $d(\pi x,a_x)\le c\log^+D_x+C_1$, with $C_1=2C_0+4(t+2)$.
+\end{lemma}
+\begin{proof}
+Let $\sigma$ be a $d_S$-geodesic from $x$ to $a_x$, of length $D_x$. If $D_x\ge t+2$, Lemma~\ref{lem:stage} bounds the drift up to time $D_x-t-2$ by $c\log^+D_x+C_0$; the remaining stretch has length $t+2$ and \eqref{eq:cl} bounds its drift by $4(t+2)+C_0$. If $D_x<t+2$ use \eqref{eq:cl} alone. Finally $\pi a_x=a_x$.
+\end{proof}
+
+\section{The main estimate}
+\begin{prop}[A geodesic that stays far cannot move the projection]\label{prop:far}
+Let $\sigma$ be a $d_S$-geodesic from $x$ to $y$ in $S$ with $h\ge D^*$ along $\sigma$. Then
+\[ d(\pi x,\pi y)\ \le\ 3c\,\bigl(\log^+D_x+\log^+D_y\bigr)+C_4, \]
+where $C_4$ depends only on $C_0,\kappa,t$ and is bounded as $\kappa\to0$ for fixed $C_0,t$.
+\end{prop}
+\begin{proof}
+Write $L=d_S(x,y)$, $\Delta=d(\pi x,\pi y)$, $\Lambda=c(\log^+D_x+\log^+D_y)$, and
+\[ s_1=\max(D_x-t-2,0),\qquad s_2=L-\max(D_y-t-2,0). \]
+\emph{Ends.} By Lemma~\ref{lem:stage} applied to $\sigma$ and to its reverse,
+\begin{equation}\label{eq:ends} d(\pi x,\pi\sigma(s))\le c\log^+D_x+C_0\ \ (s\le s_1),\qquad d(\pi\sigma(s),\pi y)\le c\log^+D_y+C_0\ \ (s\ge s_2), \end{equation}
+for $s\in[0,L]$. If $s_2\le s_1$, pick $s\in[s_2,s_1]\cap[0,L]$ (non-empty since $s_2\le L$, $s_1\ge0$, and if $s_1>L$ take $s=L$, if $s_2<0$ take $s=0$); then $\Delta\le\Lambda+2C_0$ and we are done. So assume $s_1<s_2$; then $0\le s_1<s_2\le L$.
+
+\emph{Length of the middle.} Let $a_x,a_y$ be $d_S$-nearest points. Since $\sigma$ is a geodesic, by \eqref{eq:comp} and Lemma~\ref{lem:near},
+\[ L\le D_x+d_S(a_x,a_y)+D_y\le D_x+D_y+(1+\kappa)\bigl(\Delta+\Lambda+2C_1\bigr)+t. \]
+Hence $\ell:=s_2-s_1\le L-D_x-D_y+2t+4\le(1+\kappa)(\Delta+\Lambda+2C_1)+3t+4$.
+
+\emph{Projection of the middle.} Let $\Delta_m=d(\pi\sigma(s_1),\pi\sigma(s_2))$. By \eqref{eq:ends}, $\Delta\le\Delta_m+\Lambda+2C_0$, so
+\[ \ell\le(1+\kappa)\Delta_m+B,\qquad B=(1+\kappa)(2\Lambda+2C_1+2C_0)+3t+4. \]
+\emph{Absorption.} Since $h\ge D^*$ on $[s_1,s_2]$, Lemma~\ref{lem:far} gives $\Delta_m\le C_0(2\ell/D^*+1)=\ell/(2(1+\kappa))+C_0$. Combined with the previous display (this is \texttt{entry\_arith}), $\Delta_m\le B/(1+\kappa)+2C_0$. Therefore
+\[ \Delta\le 3\Lambda+2C_1+6C_0+\frac{3t+4}{1+\kappa}. \qedhere\]
+\end{proof}
+
+\section{Consequences}
+\begin{cor}[Entry and exit]\label{cor:entry}
+Let $\sigma$ be a $d_S$-geodesic from $x$ to $y$ in $S$, and suppose
+\[ d(\pi x,\pi y)>3c\,(\log^+D_x+\log^+D_y)+C_4 .\]
+Then $\sigma$ meets $\{h\le D^*\}$. If $e$ is its first point there and $e'$ its last, then
+\[ d(\pi x,\pi e)\le 3c\log^+D_x+C_5,\qquad d(\pi e',\pi y)\le3c\log^+D_y+C_5, \]
+with $C_5=C_4+3c\log^+\bigl((1+\kappa)D^*+t\bigr)$.
+\end{cor}
+\begin{proof}
+The first statement is the contrapositive of Proposition~\ref{prop:far}. The part of $\sigma$ from $x$ to $e$ is a $d_S$-geodesic along which $h\ge D^*$ (by continuity of $h$ and the choice of $e$), so Proposition~\ref{prop:far} applies to it, and $D_e\le(1+\kappa)D^*+t$ by \eqref{eq:h}. The same for the part from $e'$ to $y$.
+\end{proof}
+
+\begin{cor}[What the extension lemma uses]\label{cor:ext}
+In the situation of Corollary~\ref{cor:entry}, let $p,q\in A$ with $d(\pi x,p)\le P$ and $d(\pi y,q)\le Q$. Then $e$ precedes $e'$ on $\sigma$, and
+\[ d_S(e,p)\le E_x,\qquad d_S(e',q)\le E_y,\qquad d_S(x,y)\ \ge\ d_S(x,p)+d_S(p,q)+d_S(q,y)-2(E_x+E_y), \]
+where $E_x=(1+\kappa)\bigl(D^*+3c\log^+D_x+C_5+P\bigr)+t$ and $E_y$ is defined in the same way.
+\end{cor}
+\begin{proof}
+$d(e,p)\le h(e)+d(\pi e,\pi x)+d(\pi x,p)$, then use \eqref{eq:comp}. For the last inequality, $d_S(x,y)=d_S(x,e)+d_S(e,e')+d_S(e',y)$ and each term is bounded below by the triangle inequality.
+\end{proof}
+
+\begin{remark}
+(1) \emph{Why both endpoints appear.} The threshold in Corollary~\ref{cor:entry} involves $\log^+D_y$ as well as $\log^+D_x$. In the proof this enters through the length budget: the slack available to the middle part is $\kappa$ times the projection distance plus the drift at \emph{both} ends.
+
+(2) \emph{Uniformity.} The coefficient of the logarithms is $3c$ in the threshold and $3(1+\kappa)c$ in $E_x$, with $c=C_0/\log(1+1/\kappa)$. All other constants are additive, and $D^*=4C_0(1+\kappa)$. So as $\varepsilon_t\to0$ (hence $\kappa\to0$) with the axes fixed, the logarithmic coefficients tend to $0$; the additive constants depend on the weak-convexity threshold $t$ and may grow.
+
+(3) \emph{For the upper bound on growth.} Apply Corollary~\ref{cor:ext} with $x=o$, $y=g f^\ell h\,o$, $A=g\cdot\mathrm{axis}(f)$, $p=go$, $q=gf^\ell o$. With $D_x\le|g|$, $D_y\le|h|$ and $P,Q\le 3c\log^+N+C$ from the log version of Yang's Lemma~2.17, the loss is $E=2(E_x+E_y)\le 24(1+\kappa)c\log N+C$, and the inserted power needs $d(o,f^\ell o)>12c\log N+C$. So the degree of the polynomial factor is a fixed multiple of $\delta c$. The log version of Lemma~2.17 itself should be re-derived from Corollary~\ref{cor:entry}; I have not redone that here.
+\end{remark}
+\end{document}

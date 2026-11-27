@@ -8,3 +8,4 @@ import ThinPart.LogContraction
 import ThinPart.Divergence
 import ThinPart.GenericTransfer
 import ThinPart.ReducibleCount
+import ThinPart.EntryLemma
