@@ -1,0 +1,82 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs,hyperref}
+\newcommand{\teich}{\mathcal{T}}
+\newcommand{\no}{\mathcal{N}}
+\newcommand{\sys}{\teich^{-}_{\varepsilon_t}}
+\newcommand{\de}{d_{\varepsilon_t}}
+\newcommand{\Mz}{M^0_\psi}
+\title{Conjecture G: what it reduces to, and a numerical test}
+\date{26 November 2026}
+\begin{document}
+\maketitle
+
+\noindent\emph{Status: Conjecture G is neither proved nor disproved. This note records a reduction (machine-checked), an observation that rules out an easy proof, a sketch for the Teichm\"uller metric, and a numerical test in the simplest case, which found no violation.}
+
+\section*{Summary}
+\begin{itemize}
+\item G is not a topological fact: the minimal set of $\psi$ does not separate high-progress points from zero-progress points. Any proof must use the metric.
+\item G follows from a quasi-convexity property of the minimal set (QC below). This implication is proved in Lean. So G is not an independent conjecture.
+\item QC is the same kind of statement as strong contraction, one level down in complexity. This suggests an induction on complexity; it does not give a proof.
+\item For the Teichm\"uller metric I believe G holds, by Rafi's description of short curves along geodesics (sketch only).
+\item Numerically, on $\no_{1,3}$ with the slice-size proxy, the route through the gate fails to be shortest by a bounded amount that stops growing after one period of $\psi$: no violation found.
+\end{itemize}
+
+\section{The statement}
+$\psi$ is pseudo-Anosov on a subsurface $Z$ with a one-sided boundary curve; $M_\psi\subset\sys$ is its coarse minimal set, $\Mz$ the zero-progress slice. Progress $P(z)$ is the position along the axis of $\psi$ of the projection of $z$ to the curve complex of $Z$.
+
+\smallskip\noindent\textbf{Conjecture G.} There is $K$ such that for $w\in\Mz$, $n\in\mathbb{Z}$ and every zero-progress point $y\in\sys$ there is $e\in\Mz$ with
+\[
+  \de(\psi^n w,y)\ \ge\ \de(\psi^n w,e)+\de(e,y)-K .
+\]
+Equivalently: some geodesic from $\psi^n w$ to $y$ passes within about $K/2$ of $\Mz$.
+
+\section{G is not topological}
+One might hope that a neighbourhood of $M_\psi$ separates points of large progress from points of zero progress outside it, so that every path would have to cross $\Mz$. This is false. Already when $Z$ has complexity one, its factor is a hyperbolic plane and the axis of $\psi$ is a geodesic in it; the complement of a neighbourhood of a geodesic has two components, each of which contains points of every progress. A path can change its progress while staying far from the minimal set; it is only \emph{expensive} to do so.
+
+So G is a statement about cost: changing progress away from the minimal set must cost more per unit than changing it inside.
+
+\section{Reduction to quasi-convexity (Lean)}
+\noindent\textbf{(QC).} A $\de$-geodesic that starts in $M_\psi$ stays within $K$ of $M_\psi$ for as long as its progress has not come down to the level of its endpoint.
+
+\smallskip
+\texttt{lean/ThinPart/Gate.lean}, theorem \texttt{gate\_of\_quasiconvex}: if progress is coarsely Lipschitz, QC holds, and $\Mz$ contains the points of $M_\psi$ whose progress is within a fixed amount of that of $y$, then the gate inequality holds with constant $2K$. The proof takes the last time up to which the progress has stayed above the endpoint's level; QC puts the geodesic near $M_\psi$ there, and coarse continuity puts that point near $\Mz$.
+
+QC says $M_\psi$ is quasi-convex in the direction of $\psi$-progress. It is a contraction-type property of the product region of $\partial Z$ in $(\sys,\de)$:
+\begin{itemize}
+\item in the factor of $Z$ it needs the axis of $\psi$ to be strongly contracting for the taxed metric on that factor, which is the original question for the smaller surface $Z$;
+\item in the remaining factors it needs the product structure of Conjecture P.
+\end{itemize}
+When $Z$ has complexity one the first point is free: its factor is a plane with a metric bi-Lipschitz to the hyperbolic metric, hence Gromov hyperbolic, and axes in hyperbolic spaces are strongly contracting. So the natural route is induction on the complexity of the surface, with strong contraction, P and G proved together. I have not carried this out.
+
+\section{The Teichm\"uller metric (sketch)}
+For $d_T$ in place of $\de$ I believe G holds, by the following argument, which I have not checked in detail. Let $[x,y]$ be the Teichm\"uller geodesic, $x=\psi^n w$. Since the projections of $x$ and $y$ to the curve complex of $Z$ are far apart, $Z$ has an active interval along $[x,y]$ (Rafi): $\partial Z$ is short throughout it, and the restriction to $Z$ fellow-travels a geodesic of $\teich(Z)$ from the $Z$-part of $x$ towards the shadow of $y$. That geodesic starts on the axis of $\psi$ in $\teich(Z)$ at parameter $n$, and the shadow of $y$ projects to the axis near parameter $0$. As the axis is strongly contracting in $\teich(Z)$ (Minsky), the geodesic passes near the axis at parameter about $0$. The corresponding point of $[x,y]$ has $\partial Z$ short and $Z$-part on the axis at zero progress, so it lies near $\Mz$.
+
+None of the tools used here (Rafi's active intervals, Minsky's product regions) is available for $\de$.
+
+\section{Numerical test on $\no_{1,3}$}
+Here $Z$ is the complement of the one-sided curve, there is no two-sided boundary curve, and $\Mz$ is a bounded set around a point $w$ of the optimal closed path of $\psi$. Conjecture G then says that
+\[
+  D_n \;=\; n\,\tau_c+d(w,y)-d(\psi^n w,y)
+\]
+stays bounded as $n$ grows, for every zero-progress $y$. Shortest paths were computed in the region where the cluster has size at least $c=0.3$ (the proxy for the one-sided curve not being short), with $\tau_c=1.438578$.
+
+\begin{center}
+\begin{tabular}{l|c|cc}
+zero-progress point $y$ & $d(w,y)$ & $D_1$ & $D_2$\\\hline
+outward: same shape, cluster $2.2\times$ larger & $0.2051$ & $0.1779$ & $0.1783$\\
+sideways: perpendicular to the axis, Teichm\"uller distance $\tfrac12$ & $0.5352$ & $0.3039$ & $0.3064$\\
+both at once & $0.5289$ & $0.3018$ & --
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item The route through $w$ is not shortest, but it loses only $0.18$ to $0.30$, and going from one period to two changes the loss by $0.0004$ and $0.0025$. That is the behaviour of a Gromov product in a hyperbolic space, and is what G predicts.
+\item The $n=2$ values are from optimizations I stopped before full convergence, so they are lower bounds for $D_2$; the last several evaluations were changing the length in the sixth decimal place. I did not obtain $n=3$: the optimizer became very slow when trial paths entered cusps.
+\item This case has no two-sided boundary curve, so it does not test the interplay between the gate and the product structure, which is where I would expect G to be hardest. That needs the five-dimensional space of $\no_{1,4}$ and is beyond what I could compute.
+\end{itemize}
+
+\section{Verdict}
+I could not prove G and I found no counterexample. What changed is its status: G is a consequence of a quasi-convexity property of the same nature as the strong contraction we are after, so the plan ``assume P and G, deduce contraction'' is circular unless it is organised as an induction on complexity. The base of that induction, a subsurface of complexity one, is in good shape.
+
+\end{document}

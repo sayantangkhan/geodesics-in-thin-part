@@ -1,0 +1,137 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs,hyperref}
+\newcommand{\teich}{\mathcal{T}}
+\newcommand{\no}{\mathcal{N}}
+\newcommand{\sys}{\teich^{-}_{\varepsilon_t}}
+\newcommand{\de}{d_{\varepsilon_t}}
+\newtheorem{lemma}{Lemma}
+\title{Step 3: the obstacle, reduced as far as I can take it}
+\date{26 November 2026}
+\begin{document}
+\maketitle
+
+\noindent\emph{Status: no proof and no counterexample. The obstacle is reduced to one statement about a wall, and that statement is reduced to a question about perturbed Finsler metrics on an orientable Teichm\"uller space. Items marked \emph{Lean} are machine-checked in abstract form. Lemma~\ref{lem:shadow} is proved here modulo three citations that I quote from memory and that should be checked against the sources.}
+
+\section*{Summary}
+\begin{itemize}
+\item Strong contraction of the axis $A$ in $\de$ is equivalent to: a $\de$-geodesic between points with far-apart projections passes within a bounded distance of $A$.
+\item Thin regions of one-sided curves, and their shadows, have bounded projection to $A$ (Lemma~\ref{lem:shadow}, via the orientation double cover).
+\item Such a geodesic can only miss $A$ if, on one side, \emph{every} point of it lies in the shadow of a one-sided wall. (Lean, given the Morse property of $A$ for additive rough geodesics.)
+\item So it suffices to show the geodesic passes near the exit of the last wall before $A$. That is the gate property for a wall.
+\item The gate property for a wall needs strong contraction \emph{inside the wall}, for a metric that is a perturbation of the Teichm\"uller metric of the smaller surface everywhere, not just far from an axis.
+\item New numerical fact: the tax differs between mapping classes ($9.2\%$ to $9.8\%$ at slice size $0.3$). So the wall metric is not a constant multiple of the Teichm\"uller metric up to bounded error, and contraction inside the wall is not inherited for free.
+\item The first case that is not automatic is $\no_{1,4}$, whose walls are copies of $\teich(S_{0,5})$. Everything now hinges on a question about $S_{0,5}$ stated in Section~\ref{sec:question}.
+\end{itemize}
+
+\section{The target}
+Let $d=d_T$, $d'=\de$, $\pi$ the Teichm\"uller projection to $A$. Write $w(x,y)=d'(x,y)-d(x,y)\ge0$ for the \emph{tax} between two points. The following are equivalent up to constants:
+\begin{enumerate}
+\item[(C)] $A$ is strongly contracting for $d'$;
+\item[(N)] a $d'$-geodesic between points whose projections are far apart passes within $C$ of $A$;
+\item[(S)] tax splits at the axis: $w(x,y)\ge w(x,a)+w(a,y)-C$ for $a\in A$ between the projections.
+\end{enumerate}
+(S) follows from (N) and Minsky's inequality $d(x,y)\ge d(x,a)+d(a,y)-c$ by subtraction. It says one cannot save tax by going around the axis.
+
+\section{Four facts}
+\begin{enumerate}
+\item[F1.] In the interior of $\sys$ a $d'$-geodesic is locally a Teichm\"uller geodesic. So it is a chain of Teichm\"uller segments joined by pieces along walls. (General principle for path metrics on closed domains.)
+\item[F2.] Every wall is far from $A$: if the curves on $A$ have length at least $\varepsilon_A$, a wall is at distance about $\tfrac12\log(\varepsilon_A/\varepsilon_t)$ or more. Near $A$ there is no tax.
+\item[F3.] The region where a given one-sided curve $\delta$ is short projects to a set of bounded diameter on $A$, and so does its shadow. This is Lemma~\ref{lem:shadow} below, proved by passing to the orientation double cover.
+\item[F4.] (\emph{Lean}, \texttt{GoodPoints.lean}) Call $u$ \emph{good} if some point of $A$ is reached from $u$ without tax. If a $d'$-geodesic $\sigma$ has good points $u,v$ whose projections are far apart, then the piece of $\sigma$ between them is a rough geodesic for $d$ with \emph{additive} error, so it passes near $A$. This uses the Morse property of $A$ for additive rough geodesics, which follows from Minsky's theorem.
+\end{enumerate}
+The earlier failed shortcut used the Morse property for $(1+\eta)$-quasi-geodesics, which is false. F4 avoids it: between two good points the error is additive.
+
+\section{Thin regions and shadows have bounded projection}
+Let $p\colon S\to\no$ be the orientation double cover. Then $\teich(\no)$ is the fixed set of the deck involution in $\teich(S)$, the inclusion is isometric for the Teichm\"uller metrics, and a Teichm\"uller geodesic between two points of $\teich(\no)$ stays in $\teich(\no)$ by uniqueness.
+
+For a one-sided curve $\delta$ write $U_\delta(r)=\{x\in\teich(\no):\ell_x(\delta)\le r\}$, with $\ell$ the hyperbolic length. The \emph{shadow} of $\delta$ is the set of $u\in\teich(\no)$ such that the Teichm\"uller geodesic from $u$ to a closest point of $A$ meets $U_\delta(\varepsilon_t)$.
+
+\begin{lemma}\label{lem:shadow}
+Let $A\subset\teich(\no)$ be the axis of a pseudo-Anosov, and let $\varepsilon_A>0$ be a lower bound for the length of every curve at every point of $A$. There are constants $c$ and $\varepsilon_0>0$, depending only on $A$ and the topology of $\no$, such that for all $\varepsilon_t<\varepsilon_0$ and every one-sided curve $\delta$:
+\begin{enumerate}
+\item[(i)] $U_\delta(\varepsilon_t)$ is at distance at least $\tfrac12\log(\varepsilon_A/\varepsilon_t)$ from $A$;
+\item[(ii)] the closest-point projection of $U_\delta(\varepsilon_t)$ to $A$ has diameter at most $c$;
+\item[(iii)] the projection of the shadow of $\delta$ has diameter at most $3c$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Contraction.} The pseudo-Anosov lifts to a pseudo-Anosov of $S$ with the same axis $A$, which is a closed geodesic in the moduli space of $S$ and hence thick. By Minsky's contraction theorem there are $b,c$ such that a Teichm\"uller geodesic of $\teich(S)$ disjoint from the $b$-neighbourhood of $A$ has closest-point projection of diameter at most $c$, and the set of closest points of any point has diameter at most $c$. Since $A\subset\teich(\no)$ and the metric of $\teich(\no)$ is the restricted one, the closest-point projection computed in $\teich(\no)$ is the restriction of the one computed in $\teich(S)$, and geodesics of $\teich(\no)$ are geodesics of $\teich(S)$. So the same statement holds in $\teich(\no)$ with the same constants.
+
+\emph{Quasi-convexity.} The full preimage $\tilde\delta=p^{-1}(\delta)$ is a single simple closed curve on $S$, and $\ell_{\tilde x}(\tilde\delta)=2\,\ell_x(\delta)$ for $x\in\teich(\no)$ with lift $\tilde x$. By the theorem of Lenzhen--Rafi there is $K$, depending only on the topology of $S$, such that along any Teichm\"uller geodesic the hyperbolic length of a curve is at most $K$ times the larger of its values at the endpoints. Applying this to $\tilde\delta$ along a geodesic of $\teich(\no)$: a geodesic with endpoints in $U_\delta(\varepsilon_t)$ lies in $U_\delta(K\varepsilon_t)$.
+
+\emph{Distance to the axis.} By Wolpert's lemma, lengths change by a factor at most $e^{2d}$ over Teichm\"uller distance $d$. Every curve has length at least $\varepsilon_A$ on $A$, so a point of $U_\delta(r)$ is at distance at least $\tfrac12\log(\varepsilon_A/r)$ from $A$. With $r=\varepsilon_t$ this is (i).
+
+\emph{Proof of (ii).} Choose $\varepsilon_0$ so that $\tfrac12\log(\varepsilon_A/K\varepsilon_0)>b$. For $x,y\in U_\delta(\varepsilon_t)$ the geodesic $[x,y]$ lies in $U_\delta(K\varepsilon_t)$, hence outside the $b$-neighbourhood of $A$, hence has projection of diameter at most $c$.
+
+\emph{Proof of (iii).} Let $u$ be in the shadow, $a$ a closest point of $A$ to $u$, and $z\in[u,a]\cap U_\delta(\varepsilon_t)$. Then $a$ is also a closest point of $A$ to $z$, since a closer point to $z$ would be closer to $u$. So every closest point of $u$ is within $c$ of one of $z$, and the closest points of points of $U_\delta(\varepsilon_t)$ lie in a set of diameter at most $c$ by (ii).
+\end{proof}
+
+\noindent\textbf{To check against the sources.}
+\begin{itemize}
+\item \emph{Lenzhen--Rafi.} I recall the theorem as covering hyperbolic (and extremal) length, any curve, any Teichm\"uller geodesic, on finite-type surfaces including punctured ones, with $K$ depending only on the topology.
+\item \emph{Minsky.} His contraction theorem is stated for balls. The form used here, that a geodesic far from $A$ has bounded projection, is a standard consequence but should be cited or derived.
+\item \emph{Which length.} The factor $2$ is exact for hyperbolic length, which is the length defining $\sys$. For extremal length the relation between $\delta$ and $\tilde\delta$ is less direct, so the lemma is stated for hyperbolic length only.
+\end{itemize}
+
+\section{What a failure must look like}
+By F4, if $\sigma$ misses $A$ then all its good points have projections in one window of bounded width. Outside that window every point $u$ of $\sigma$ is \emph{bad}: the Teichm\"uller geodesic from $u$ to $A$ leaves $\sys$ through some wall. These are the shadows of Lemma~\ref{lem:shadow}, and each has bounded projection.
+
+So a counterexample is a $d'$-geodesic that stays inside shadows while its projection moves a long way, passing from shadow to shadow, never coming near $A$. This is the staircase again, but now forced to run entirely behind walls.
+
+\section{Reduction to the gate at the last wall}
+Take a bad point $u$ of $\sigma$ and let $e(u)$ be the point where the Teichm\"uller geodesic from $u$ to $A$ leaves its last wall. From $e(u)$ to $A$ there is no tax, so $e(u)$ is good.
+
+\smallskip\noindent\textbf{Wall gate.} A $d'$-geodesic from $u$ to a point on the far side of $A$ passes within $C$ of $e(u)$.
+
+\smallskip
+If the wall gate holds on both sides, $\sigma$ passes near two good points with far-apart projections, and F4 finishes the proof of (N). So:
+\[
+  \text{wall gate}\ \Longrightarrow\ \text{(N)}\ \Longleftrightarrow\ \text{strong contraction for } \de .
+\]
+
+\section{What the wall gate needs}
+By the earlier Lean reduction (\texttt{Gate.lean}), the wall gate follows from quasi-convexity along progress, which in turn needs:
+\begin{enumerate}
+\item[(a)] a \emph{rate gap}: progress in the complement of $\delta$ is cheapest at the wall. Supported numerically: the tax grows with the slice size ($4.5\%$, $9.2\%$, $19.8\%$ at sizes $0.15$, $0.3$, $0.6$), and letting the path lift off the wall saved less than $10^{-4}$.
+\item[(b)] \emph{contraction inside the wall}: for a mapping class that is pseudo-Anosov on the complement $W$ of $\delta$, its axis in the wall must be strongly contracting for the wall's own path metric.
+\item[(c)] the product structure for two-sided curves, with additive error.
+\end{enumerate}
+When $W$ has complexity one, (b) is automatic: the wall is a plane with a metric bi-Lipschitz to the hyperbolic one. This covers $\no_{1,3}$ and matches the numerical gate test there.
+
+\section{The tax is not uniform across mapping classes}
+If the wall metric were $(1+\kappa)$ times the Teichm\"uller metric of $W$ up to a bounded error, (b) would follow from Minsky's theorem by rescaling. I tested this on $\no_{1,3}$ by computing the tax for braids in different conjugacy classes.
+\begin{center}
+\begin{tabular}{l|c|cc}
+class in $PSL_2(\mathbb{Z})$ & Teichm\"uller length & tax, $c=0.3$ & tax, $c=0.15$\\\hline
+trace $3$ & $0.96242$ & $9.84\%$ & $4.68\%$\\
+trace $4$ (two conjugate representatives) & $1.31696$ & $9.25\%$ & $4.47\%$\\
+trace $6$ (two conjugate representatives) & $1.76275$ & $9.17\%$ & $4.40\%$
+\end{tabular}
+\end{center}
+Conjugate representatives agree to five digits, which checks the computation. Different classes differ by about $7\%$ of the tax. So the wall metric is a constant multiple of the Teichm\"uller metric only up to a further multiplicative error of about $0.07\,\kappa$. It is small, but it is multiplicative, and that is exactly the kind of error that defeated the original proof.
+
+\section{The question everything now rests on}\label{sec:question}
+For $\no_{1,4}$ a wall is a copy of $\teich(S_{0,5})$ with a Finsler metric $d'$ that is
+\begin{itemize}
+\item invariant under the mapping class group of $S_{0,5}$,
+\item between $d_T$ and $(1+\kappa)d_T$, with a direction-dependent ratio,
+\item and, as far as the local computations show, still ``monotone'' on product regions: moving in two factors at once costs at least as much as moving in either one (the measured ratio was $1.15$ to $1.34$, never below $1$).
+\end{itemize}
+
+\smallskip\noindent\textbf{Question.} Are pseudo-Anosov axes strongly contracting for such a metric on $\teich(S_{0,5})$?
+
+\smallskip
+This is a question about an orientable surface with no one-sided curves in sight. Minsky's proof does not answer it, because it rests on Kerckhoff's formula, which is special to the Teichm\"uller metric. The monotonicity property is what should rule out staircases: with it, going straight down a product region is never beaten by a diagonal route. I do not have a proof that monotonicity suffices.
+
+\section{Assessment}
+\begin{itemize}
+\item Nothing found so far contradicts strong contraction in $\de$. Every local measurement (monotone product norms, rate gap, bounded gate defect) points the right way.
+\item The proof, if there is one, is an induction in which each step needs strong contraction for a perturbed Finsler metric one dimension down. The base case is fine. The first real step is the question above.
+\item If the answer to the question is no, I would expect strong contraction in $\de$ to fail for $\no_{1,4}$ and beyond, and the paper's dynamical results would have to live in $d_T$.
+\item If it is yes with a robust proof (one using only invariance, the bi-Lipschitz bound and monotone products), the same proof likely handles every level of the induction at once, and may give strong contraction in $\de$ directly, without walls and gates.
+\end{itemize}
+So the most useful next move is not more computation on non-orientable surfaces. It is to settle the question on $S_{0,5}$, either by finding the robust argument or by asking whether it is known for other invariant Finsler metrics.
+
+\end{document}
