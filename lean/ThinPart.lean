@@ -4,3 +4,7 @@ import ThinPart.TaxedExtension
 import ThinPart.ProductGate
 import ThinPart.Gate
 import ThinPart.GoodPoints
+import ThinPart.LogContraction
+import ThinPart.Divergence
+import ThinPart.GenericTransfer
+import ThinPart.ReducibleCount

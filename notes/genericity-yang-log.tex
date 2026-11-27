@@ -1,0 +1,124 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newcommand{\teich}{\mathcal{T}}
+\newcommand{\de}{d_{\varepsilon_t}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}[lemma]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\title{Yang's counting arguments with logarithmic contraction}
+\date{27 November 2026}
+\begin{document}
+\maketitle
+
+\noindent\emph{Status labels used below.}
+\textbf{[Y]} checked against the text of Yang's papers (arXiv:1612.03648 =: [Y1], arXiv:1707.06006 =: [Y2]).
+\textbf{[P]} my own proof, written here, not formalized.
+\textbf{[S]} sketch: I believe it, details not written.
+\textbf{[B]} breaks.
+
+\section*{Summary}
+\begin{itemize}
+\item \textbf{Divergence and the lower bound} follow from statistical convex-cocompactness alone. [Y]+[P]. This confirms Section~3 of \texttt{log-contraction.tex}; Yang says so himself.
+\item \textbf{Upper bound} $a(n)\le C n^{p}e^{\delta n}$ with $p=O(\delta c)$: a two-letter extension lemma with an inserted power of length $O(c\log(n+m))$ suffices. [P] modulo a two-sided entry lemma [P] and a log version of Yang's Lemma~2.17 [P].
+\item \textbf{Growth tightness of a fixed barrier-free set}: Yang's proof uses words with arbitrarily many letters and spacers of bounded length. With logarithmic contraction, spacers chosen from neighbouring letters only are not enough (a far endpoint lets a geodesic skip a short spacer). A ``ruler'' choice of spacer lengths repairs this, under a smallness condition $\rho=O(\delta c)<1$. [S].
+\item \textbf{Exponential genericity} by Yang's route \textbf{breaks} at [Y2, Lemmas 3.2--3.4, Prop.~3.5]: a barrier of \emph{fixed} length no longer forces an element to be contracting. Barriers of length $\gtrsim c\log|h|$ would, and that predicts stretched-exponential genericity, $\exp(-n^{1-O(\delta c)})$, not exponential. [B] for the exponential statement, [S] for the weaker one.
+\end{itemize}
+
+\section{Setting}
+$d$ is the Teichm\"uller metric on $\teich(\mathcal N)$, $S$ the one-sided thick set, $d_S=\de$ a geodesic metric on $S$ with $d\le d_S\le(1+\kappa)d+t$. Fix three pairwise independent pseudo-Anosovs $f_1,f_2,f_3$; $A_k=E(f_k)o$ are their quasi-axes, $o\in S$. They are $C_0$-strongly contracting for $d$ with bounded intersection for $d$ (hence for $d_S$, the sets being the same). $\pi_X$ is the $d$-nearest point projection. Put $c=C_0/\log(1+1/\kappa)$. Write $|g|=d_S(o,go)$, $a(n)=\#\{g:n-1<|g|\le n\}$, $\delta$ the critical exponent for $d_S$.
+
+\section{Two geometric lemmas}
+\begin{lemma}[Two-sided entry; {[P]}]\label{lem:two}
+There are $D^*,C$ such that: if $\sigma$ is a $d_S$-geodesic from $x$ to $y$, $X$ a translate of some $A_k$, $D_x=d_S(x,X)$, $D_y=d_S(y,X)$, and
+\[ d(\pi_Xx,\pi_Xy)\ \ge\ 4c\,(\log^+D_x+\log^+D_y)+C, \]
+then $\sigma$ meets $N_{D^*}(X)$; its first point there projects within $2c\log^+D_x+C$ of $\pi_Xx$, its last within $2c\log^+D_y+C$ of $\pi_Xy$; and the part of $\sigma$ between lies in $N_{M}(X)$ for a constant $M$.
+\end{lemma}
+\begin{proof}
+Let $h(s)=d(\sigma(s),X)$. By the stage argument (Lemma~1 of \texttt{log-contraction.tex}), on a stretch of $d_S$-length $(h(s)-t)/(1+\kappa)$ starting at $s$ the projection moves at most $C_0$. So while $\sigma$ stays above height $D^*$, projection moves at rate at most $C_0(1+\kappa)/(h-t)$ per unit length, and $h$ is $1$-Lipschitz in $s$. If $\sigma$ never came within $D^*$, write $L$ for its length and split it into a descending part, a part at heights comparable to its minimum $h_{\min}\ge D^*$, and an ascending part. The total projection movement is at most $c'(\log D_x+\log D_y)+C_0(1+\kappa)L_{\mathrm{flat}}/(D^*-t)$ with $c'\le 2c$ (this is the count of stages: geometric decrease of the remaining radius on the way down, and the mirror image on the way up). On the other hand $\sigma$ is a geodesic, and the route through $X$ gives $L\le D_x+D_y+(1+\kappa)\Delta+2t$ with $\Delta=d(\pi x,\pi y)$, while $L\ge D_x+D_y-2(1+\kappa)h_{\min}+L_{\mathrm{flat}}$. So $L_{\mathrm{flat}}\le(1+\kappa)\Delta+C(h_{\min})$, and then $\Delta\le 2c(\log D_x+\log D_y)+\tfrac{C_0(1+\kappa)^2}{D^*-t}\Delta+C$. Choosing $D^*$ with $C_0(1+\kappa)^2/(D^*-t)\le\frac12$ contradicts the hypothesis. The same computation applied to the part before the first entry (resp.\ after the last exit) bounds the drift there. Between first entry and last exit, $\sigma$ is a $(1+\kappa,t)$-quasi-geodesic for $d$ with endpoints near a strongly contracting set, so it stays in $N_M(X)$ by the Morse lemma for strongly contracting sets.
+\end{proof}
+\emph{Caveat.} The split into descending/flat/ascending parts is the step I have written least carefully; the clean form is the integral inequality $\Delta/C_0'\le\int_0^L ds/\max(h(s)-t,1)+1$ with $h$ $1$-Lipschitz.
+
+\begin{remark}
+The hypothesis involves $\log D_y$ for the \emph{far} endpoint. This cannot be removed at black-box level: it is the staircase/corridor phenomenon. It is the source of every difficulty below.
+\end{remark}
+
+\begin{lemma}[Log version of {[Y1, Lemma 2.17]}; {[P]}]\label{lem:217}
+There is $C$ such that for every $g$, at most one $k\in\{1,2,3\}$ has $d(o,\pi_{A_k}(go))>2c\log^+|g|+C$.
+\end{lemma}
+\begin{proof}
+If two do, apply Lemma~\ref{lem:two} to the geodesic from $go$ to $o\in A_k$ for both. Its final segments lie in $N_M(A_1)$ and $N_M(A_2)$ respectively and both end at $o$; the shorter is longer than the bounded-intersection constant $R(M)$.
+\end{proof}
+
+\section{Divergence and lower bound: no contraction needed}
+\textbf{[Y]} [Y1, Lemma 4.2 and the Remark after Lemma 4.3] give, for $\Delta=4M$ and $A(n)=A(o,n,\Delta)$,
+\begin{equation}\label{eq:cut}
+\#A(n+m)\ \le\sum_{1\le k\le n,\ 1\le j\le m}\#A(k)\cdot\#O_M(n+m-k-j,2\Delta)\cdot\#A(j),
+\end{equation}
+where $O_M(i,2\Delta)=(O_M\cap A(o,i,2\Delta))\cup\{1\}$. The proof cuts a geodesic $[x,y]$, $x\in B(o,M)$, $y\in B(go,M)$, at the point $z$ with $d(o,z)=n+\Delta_1$: either $z\in N_M(Go)$, or one takes the maximal open segment around $z$ outside $N_M(Go)$. \emph{No contraction is used.} It needs only that $(S,d_S)$ is geodesic and the action proper.
+
+Multiplying \eqref{eq:cut} by $e^{-\delta(n+m)}$ and using $\#O_M(i,2\Delta)\le c_0e^{(\omega_O+\eta)i}$ gives exactly the inequality of \texttt{log-contraction.tex}, Section~3:
+$b(n+m)\le c_0\sum_{i,j}b(n-i)e^{-\gamma(i+j)}b(m-j)$, $\gamma=\delta-\omega_O-\eta$. So that reconstruction is \textbf{correct}.
+
+\textbf{[Y]} Yang's own statement: ``the Poincar\'e series diverges at $s=\omega$'' is the ``moreover'' part of [Y1, Lemma 4.3], deduced from the sub-multiplicative inequality via [Dal'bo--Peign\'e--Picaud--Sambusetti, Lemma 4.3], and Corollary~4.5 says the SCC assumption ``is used by Lemma 4.3 to guarantee the divergence''. Contraction does not enter.
+
+\textbf{[Y]} Where Yang does use contraction: the pointwise lower bound $\#A(n)\succ e^{\delta n}$ in [Y1, Theorem 5.3] is obtained from $\tilde V_n\ge e^{Ln}$ by comparing with the \emph{upper} bound of Prop.~5.2. \textbf{[P]} The smoothed version ($\beta(n)\ge 1/C'$, Lean: \texttt{submult\_lower\_bound}) avoids this and gives: every window of fixed width contains $\ge ce^{\delta n}$ orbit points.
+
+\emph{One bookkeeping point.} In \eqref{eq:cut} the indices $k,j$ are real numbers rounded to integers in Yang's text; with annuli of width $\Delta$ this costs a bounded multiplicity, absorbed in $c_0$.
+
+\section{Upper bound with a polynomial factor}
+\begin{prop}[Two-letter extension with log loss; {[P]} given Lemmas \ref{lem:two}, \ref{lem:217}]\label{prop:ext}
+There are $A,C$ such that for $g,h$ with $|g|\le n$, $|h|\le m$, $N=n+m$, there is $k\in\{1,2,3\}$ such that, with $\ell$ the least integer with $d(o,f_k^\ell o)\ge Ac\log N+C$ and $w=gf_k^\ell h$:
+\begin{enumerate}
+\item $|g|+|h|+d(o,f_k^\ell o)-E\ \le\ |w|\ \le\ |g|+|h|+d_S(o,f_k^\ell o)$, with $E=O(c\log N)$;
+\item every $d_S$-geodesic $[o,wo]$ passes within $E$ of $go$.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+By Lemma~\ref{lem:217} applied to $g^{-1}$ and to $h$, some $k$ has both $\pi_{A_k}(g^{-1}o)$ and $\pi_{A_k}(ho)$ within $2c\log N+C$ of $o$. Then for $X=gA_k$ the projections of $o$ and $wo$ are within $2c\log N+C$ of $go$ and $gf_k^\ell o$. Lemma~\ref{lem:two} applies once $A$ is large, and gives (2); (1) follows by adding the three pieces.
+\end{proof}
+\emph{Uses of contraction in Yang's Prop.~5.2 and their fate:} bounded intersection of distinct axes (unchanged, it is a statement about $d$); choice among three elements (Lemma~\ref{lem:217}); admissible path is fellow-travelled (replaced by Lemma~\ref{lem:two}, with error $E$ in place of $\epsilon_0$); injectivity on $R$-separated sets (replaced by a multiplicity bound, below). Nothing breaks for two letters.
+
+\emph{Multiplicity.} Given $w$, $k$ and $N$: $go$ lies within $E$ of a point of the fixed geodesic $[o,wo]$ at parameter within $E$ of $|g|$, and $h$ is then determined. For any $\eta>0$, $\#\{g:|g|\le r\}\le C_\eta e^{(\delta+\eta)r}$, so the number of pairs $(g,h)$ with given lengths (to within $1$) mapping to $w$ is at most $3C_\eta e^{2(\delta+\eta)E}\le N^{p_0}$, $p_0=O(\delta c)$.
+
+\emph{Inequality.} With $T(N)=O(c\log N)$ the spacer length and $W(N)=O(c\log N)$ the window,
+\[ a(n)\,a(m)\ \le\ N^{p_0}\sum_{|j|\le W(N)}a\bigl(n+m+T(N)+j\bigr). \]
+\emph{Deduction.} [P] Let $x(n)=\log a(n)-\delta n$ and $r=p_0+o(1)+2\delta\lambda$ where $T+W\le\lambda\log N$. Taking $m=n$ gives $n_1\le2n+2\lambda\log2n$ with $x(n_1)\ge2x(n)-r\log(2n)$. Iterating, if $x(n_0)>r\log(2n_0)+r\log3+\eta'$ then $x(n_j)\ge\eta'2^j$ while $n_j\le K2^jn_0$, so $\limsup\frac1n\log a(n)>\delta$, a contradiction. Hence
+\[ a(n)\ \le\ 3^r(2n)^r\,e^{\delta n},\qquad r=O(\delta c). \]
+
+\section{Growth tightness of barrier-free sets}
+\textbf{[Y]} [Y1, Theorem C]: $A=\mathcal V_{\epsilon,M,g}$; $B\subset A$ maximal $R$-separated; $\Phi(w_1\cdots w_n)=w_1(f_1gh_1)w_2\cdots$ with $f_i,h_i$ from the finite set $F$; Lemma~4.4 shows $\Phi$ injective on $\mathcal W(B)$ (a longer first letter would contain a $g$-barrier); Lemma~4.3 gives divergence of $P_A$ at $\omega(A)$; the critical gap criterion (Lemma~2.23) gives $\omega(G)\ge\omega(\Phi(\mathcal W(B)))>\omega(A)$.
+
+\textbf{Does Lemma 2.23 tolerate log loss and polynomial multiplicity?} Its proof bounds $P_X(s)\ge\sum_n\bigl(P_A(s)e^{-sD}\bigr)^n$. If each junction costs length $\lambda\log(\text{scale})$ and multiplicity $(\text{scale})^{p_0}$, each letter's weight is damped by $(\text{scale})^{-\rho}$, $\rho=s\lambda+p_0=O(\delta c)$. With letters truncated to $|a|\le L$ one needs
+\[ L^{-\rho}\sum_{|a|\le L}e^{-s|a|}\ \to\ \infty\quad(L\to\infty,\ s=\omega(A)). \]
+By the smoothed lower bound applied to $A$ (inequality (20) of [Y1] has the same form for $\mathcal V$), the sum is $\ge cL$, so this holds iff $\rho<1$. \textbf{[P]}: the criterion tolerates it exactly when $\rho<1$, provided the damping is \emph{per junction}.
+
+\textbf{The breaking point.} [B] for the na\"ive version. The damping is per junction only if each spacer's length depends on a bounded amount of local data. But Lemma~\ref{lem:two} needs the spacer to be long compared with $c\log$ of the distance to the \emph{far} endpoint of the whole word. Yang's Prop.~2.7(1) (projection of the rest of an admissible path to $X_i$ is bounded uniformly in the number of pieces) has no analogue: a $d_S$-geodesic from far away may skip a spacer of length $<c\log(\text{distance})$. If instead all spacers have length $\sim\log(\text{total length})$, the weight of an $n$-letter word carries $n^{-\rho n}$ and the series converges for every $s$.
+
+\textbf{Repair.} [S] Use ruler spacers: at junction $j$ use length $Ac(\log L+\nu(j)\log2)+C$, $\nu(j)$ the $2$-adic valuation of $j$. Any interval of indices has a unique junction of maximal $\nu$, and the two blocks on either side of it have at most $2^{\nu+1}$ letters, so their lengths are $\le 2^{\nu+1}(L+\dots)$ and Lemma~\ref{lem:two} applies to that junction; then recurse on the two sub-geodesics. (The alignment of the endpoints with respect to every axis in the chain is a statement about $d$-projections and follows from the Behrstock inequality for strongly contracting sets with bounded intersection.) The average of $\nu(j)$ is $1$, so the extra length and extra multiplicity are a constant per junction. Decoding: take the barrier element to be a power $f^{j_0}$ and barriers at scale $M$; a longer first letter $w_1'$ would, by Lemma~\ref{lem:two}, run inside $N_M$ of the first spacer axis for most of its length and so contain an $f^{j_0}$-barrier. This bounds $|w_1'|-|w_1|$ by $O(c\log L)$ and the multiplicity by $L^{p_0}$.
+
+Outcome expected: for each fixed $j_0$, $\omega(\mathcal V_{M,f^{j_0}})<\delta$ when $\rho<1$. Not written in detail.
+
+\section{Genericity: where Yang's route fails}
+\textbf{[Y]} [Y2, Theorem A] = Theorem~3.1 (every non-contracting class has a minimal representative in a fixed $\mathcal V_{\epsilon,M,f^n}$) + Theorem~4.1 (elements conjugate into a barrier-free set are growth tight). Theorem~4.1 is proved from Prop.~4.4 (almost geodesic form $g=k'\hat gk'^{-1}$, via the projection complex) by the count
+$\sum_l\#A((n-l)/2)\cdot\#(A(l)\cap Z)$, i.e.\ rate $\max(\delta/2,\omega_1)$.
+
+\textbf{[B]} Theorem~3.1. Its proof (Lemmas 3.2--3.4, Prop.~3.5) says: if $[o,ho]$, $h$ minimal, contains a subsegment $\alpha$ of fixed length $D$ near a translate of $\mathrm{Ax}(f)$, then $\bigcup_nh^n(\alpha\cdot[\alpha_+,h\alpha_-])$ is an admissible path, so $h$ is contracting. The (BP) condition there is $d^\pi_\alpha(\{\alpha_+,ho\})\le2C$, ``since $\alpha$ is a contracting subsegment of the geodesic''. For a $d_S$-geodesic this is false at black-box level: after leaving $\alpha$ the geodesic's $d$-projection to the axis can drift by $c\log|h|$, which is unbounded while $|\alpha|=D$ is fixed. So a fixed-length barrier does not force $h$ to be strongly contracting for $d$, and non-contracting classes need not have representatives in any fixed barrier-free set.
+
+\textbf{[S]} What should survive. Fellow-travelling an axis for length $\ge A'c\log|h|$ does force large $d$-projection (Lemma~\ref{lem:two}), so the exceptional elements lie in $\mathcal V^{\log}=\{h:[o,ho]$ has no stretch of length $A'c\log|h|$ in $N_M$ of a translate of $\mathrm{Ax}(f)\}$. On the annulus of radius $n$ this is a barrier-free set with barrier length $\ell(n)\sim\log n$. Growth tightness with barrier length $\ell$ has gap of order $e^{-O(\delta\ell)}$, so one expects
+\[ \#\bigl(\mathcal V^{\log}\cap A(n)\bigr)\ \le\ \exp\bigl(\delta n-n^{1-O(\delta c)}\bigr): \]
+stretched-exponential, not exponential, genericity. None of this is proved; it also still needs analogues of [Y2, Prop.~3.5] and Prop.~4.4 with logarithmic errors, which I have not attempted.
+
+\textbf{Verdict.} Exponential genericity does not follow by redoing Yang's proof with logarithmic contraction; the obstruction is specific (fixed-length barriers) and is at black-box level, i.e.\ it may be absent for the true $\de$ but cannot be excluded from weak convexity plus Minsky alone.
+
+\section{What is proved, what is not}
+\begin{center}
+\begin{tabular}{l|l}
+Divergence at $\delta$; windowed lower bound & from SCC in $d_S$; [Y]+[P]+Lean for the sequence step\\
+Upper bound $n^{O(\delta c)}e^{\delta n}$ & [P], resting on Lemma~\ref{lem:two} (one step written loosely)\\
+Growth tightness of fixed barrier-free sets & [S], needs ruler spacers and $\rho<1$\\
+Exponential genericity via Yang & [B] at [Y2, Thm 3.1]\\
+Stretched-exponential genericity & [S], speculative
+\end{tabular}
+\end{center}
+\end{document}

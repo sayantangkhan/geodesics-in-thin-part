@@ -1,0 +1,98 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newcommand{\teich}{\mathcal{T}}
+\newcommand{\de}{d_{\varepsilon_t}}
+\newcommand{\Red}{\mathrm{Red}}
+\newcommand{\Stab}{\mathrm{Stab}}
+\newtheorem{prop}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\title{A direct count of reducible classes: what the paper's own tools give}
+\date{27 November 2026}
+\begin{document}
+\maketitle
+
+\noindent\emph{Status. Proved here: Proposition~\ref{prop:cond} (a conditional count; its arithmetic is formalized in \texttt{lean/ThinPart/ReducibleCount.lean}, theorem \texttt{conj\_count}, no \texttt{sorry}) and the negative observations of Section~\ref{sec:neg}. Quoted from the paper, not re-verified: the statements listed in Section~\ref{sec:inv}. Not proved: hypotheses (H1) and (H2). Verdict: the direct count is \textbf{reduced to two named gaps}; the paper's existing theorems do not close either, and one of them (H1) is a real geometric statement, not bookkeeping.}
+
+\section{Goal}
+Let $p$ be a thick basepoint, $|g|=\de(p,gp)$, $\delta$ the critical exponent for $\de$, and $\Red$ the set of mapping classes preserving some two-sided curve. Goal: $\#\{g\in\Red:|g|\le R\}\le e^{(\delta-c)R}$ for some $c>0$, without using Choi--Kim. Together with the lower bound $\#\{g:|g|\le R\}\ge c'e^{\delta R}$ (which follows from statistical convex-cocompactness in $\de$; see \texttt{log-contraction.pdf}, Section 3), this is exponential genericity.
+
+\section{What the paper proves that is relevant}\label{sec:inv}
+\begin{enumerate}
+\item \emph{Concave lattice points} (\texttt{prop:counting-geodesics}, in $\de$): the number of $g$ with $|g|\le R$ whose geodesic stays outside the thick part between its ends is at most $C e^{(h_{NP}-1+\epsilon)R}$.
+\item \emph{Counting by complexity length} (\texttt{thm:counting-with-complexity}, Teichm\"uller metric, after Dowdall--Masur): $\#\{y\in\text{net}:\mathfrak L(x,y)\le r\}\le p(r)e^{(1+\epsilon)r}$.
+\item \emph{Linear gap} (\texttt{thm:linear-gap}, Teichm\"uller metric): a net point at distance at least $\epsilon_bR$ from every lattice point has complexity length at most $h_{NP}(1-c)R$. The gain comes from a terminal stretch of length $\ge\epsilon_bR$ on which the whole surface is not a witness.
+\item \emph{Entropy equality} (\texttt{thm:entropy-equality}): $h_{NP}=h_{LP}$.
+\item \emph{Subsurface gap} (\texttt{lem:entropy-inequality}): $h_{LP}(V)<h_{LP}(S)$ for a proper subsurface $V$, by a free-product argument that needs the Poincar\'e series of $\mathrm{Mod}(V)$ to diverge at its exponent.
+\end{enumerate}
+
+\section{The two sources of reducible classes}
+Both terms of the heuristic rate $\max(\delta/2,h_{\mathrm{sub}})$ are attained.
+\begin{itemize}
+\item \emph{Stabilizers.} For a fixed curve $\alpha$ of bounded length at $p$, the classes in $\Stab(\alpha)$ grow at some rate $h_0$. One expects $h_0=h(S\setminus\alpha)+\tfrac12$: the complement contributes its own entropy, and the twists $T_\alpha^n$ have $|T_\alpha^n|\approx 2\log n$, contributing $\tfrac12$.
+\item \emph{Conjugates of short elements.} Fix $g_0\in\Stab(\alpha)$ of bounded length. The conjugates $kg_0k^{-1}$ have length about $2|k|$, and there are about $e^{\delta R/2}$ of them of length $\le R$.
+\end{itemize}
+
+\section{Why the paper's theorems do not already give the count}\label{sec:neg}
+\begin{enumerate}
+\item \emph{Reducible classes are not concave points.} For $g=kg_0k^{-1}$ as above the geodesic from $p$ to $gp$ has no reason to leave the thick part. So item (1) of Section~\ref{sec:inv} does not apply.
+\item \emph{Reducible classes have no complexity-length gap.} For the same $g$, the geodesic consists of two long stretches on which the whole surface is active, joined by a bounded turn. Its complexity length is about $h_{NP}\cdot|g|$, the maximum. So items (2)--(3) cannot bound $\Red$: the factor $\tfrac12$ comes from the conjugation structure, which complexity length does not see. (Dowdall--Masur obtain the rate $h/2$ for finite-order classes by an additional argument on top of complexity length; that argument is not in the paper.)
+\item \emph{No reverse triangle inequality at the nearest point of the thin region.} One would like $|g|\ge 2r+d(z,gz)-C$ for $g\in\Stab(\gamma)$, where $z$ is the point of the $\gamma$-thin region nearest to $p$ and $r=d(p,z)$. This is false: $d(z,gz)$ depends on where $z$ sits in the factor $\teich(S\setminus\gamma)$ of the product region, and the efficient route from $p$ to $gp$ enters the thin region near the axis of $g|_{S\setminus\gamma}$, not at $z$.
+\item \emph{Net points do not determine group elements in the thin part.} At a point where a curve has length $\ell$, about $1/\ell$ powers of the twist move the point a bounded distance. So an encoding of $g$ by a pair of net points (centre and its image) has unbounded multiplicity when the centre is thin. This is why hypothesis (H1) below asks for a centre that is an orbit point.
+\end{enumerate}
+
+\section{A conditional count}
+Fix a finite set $F$ of two-sided curves containing one curve from each topological type, and put $\Red_F=\bigcup_{\alpha\in F}\Stab(\alpha)$. Every $g\in\Red$ is conjugate into $\Red_F$.
+
+\begin{itemize}
+\item[(H1)] \emph{(Centre.)} There are $\eta\ge0$ and $C$ such that every $g\in\Red$ can be written $g=kg'k^{-1}$ with $g'\in\Red_F$ and
+\[ 2|k|+|g'|\le(1+\eta)|g|+C. \]
+\item[(H2)] \emph{(Stabilizer gap.)} $\#\{g'\in\Red_F:|g'|\le s\}\le Ke^{h_0s}$ with $h_0<\delta$.
+\end{itemize}
+
+\begin{prop}\label{prop:cond}
+Assume (H1) and (H2). Then for every $\epsilon>0$ there is $K'$ with
+\[ \#\{g\in\Red:|g|\le R\}\le K'\,R\,\exp\bigl((1+\eta)\max(\tfrac{\delta+\epsilon}{2},h_0)\,R\bigr). \]
+In particular $\Red$ is exponentially negligible as soon as $(1+\eta)\max(\delta/2,h_0)<\delta$.
+\end{prop}
+\begin{proof}
+The map $(k,g')\mapsto kg'k^{-1}$ is onto $\Red$ by (H1), so with $T=(1+\eta)R+C$,
+\[ \#\{g\in\Red:|g|\le R\}\le\sum_{r=0}^{\lfloor T/2\rfloor}\#\{k: r\le|k|<r+1\}\cdot\#\{g'\in\Red_F:|g'|\le T-2r\}. \]
+The first factor is at most $K_\epsilon e^{(\delta+\epsilon)r}$ by the definition of $\delta$, the second at most $Ke^{h_0(T-2r)}$. Each term is at most $K_\epsilon Ke^{\max((\delta+\epsilon)/2,h_0)T}$ (\texttt{conj\_term\_le}), and there are at most $T/2+1$ terms (\texttt{conj\_count}).
+\end{proof}
+
+No multiplicity estimate is needed: $g$ is determined by $(k,g')$.
+
+\section{The two gaps}
+\subsection*{(H1): the centre}
+This is the geometric input. It says that the geodesic from $p$ to $gp$ can be replaced, at a cost of a factor $1+\eta$, by a path $p\to kp\to gkp\to gp$ whose outer legs are translates of each other and whose middle leg lies in a stabilizer of a curve of bounded length at $kp$.
+
+What is available:
+\begin{itemize}
+\item In the curve complex $g$ fixes a vertex, so by hyperbolicity the image of the geodesic is a tripod and there is a point $q$ on $[p,gp]$ with $d_{\mathcal C(S)}(q,gq)\le C$. This uses only that Teichm\"uller geodesics shadow curve-complex quasi-geodesics.
+\item $\ell_\gamma(p)=\ell_\gamma(gp)$ for the preserved curve $\gamma$.
+\end{itemize}
+What is missing: control of $d(q,gq)$ in Teichm\"uller space (the proper subsurface projections between $q$ and $gq$), and the statement that the stretch after $q$ fellow-travels the translate of the stretch before $q$. In a hyperbolic space both are immediate. In Teichm\"uller space they amount to a reverse triangle inequality along a hierarchy, which is the kind of statement Dowdall--Masur prove for finite-order classes (strongly aligned triples, their Sections 3 and 9). I expect (H1) to be provable by adapting that argument to classes preserving a curve, but it is a substantial adaptation and I have not done it.
+
+Risks I looked for and did not resolve:
+\begin{itemize}
+\item \emph{Partial commutation.} If the last part of $k$ commutes with part of $g'$, the sup metric on product regions lets the geodesic do both at once, so $2|k|+|g'|$ can exceed $|g|$ by a multiple of the overlap. Choosing $k$ of minimal length removes the commuting part; whether what remains is bounded additively is unclear. This is why (H1) allows the factor $1+\eta$: Proposition~\ref{prop:cond} tolerates any $\eta$ with $(1+\eta)\max(\delta/2,h_0)<\delta$.
+\item \emph{The induced metric.} The tripod argument is for Teichm\"uller geodesics. For $\de$-geodesics, which are $(1+\kappa)$-quasi-geodesics, the shadow in the curve complex is still a quasi-geodesic only if they are also quasi-geodesics after projection, which is not automatic. The safer formulation is to prove (H1) for the Teichm\"uller metric and transfer: since $d\le\de\le(1+\kappa)d+t$, (H1) for $d$ with constant $\eta$ gives (H1) for $\de$ with constant $(1+\eta)(1+\kappa)-1$.
+\end{itemize}
+
+\subsection*{(H2): the stabilizer gap}
+The paper's \texttt{lem:entropy-inequality} is the same statement for $\mathrm{Mod}(V)$, $V$ a proper subsurface. For $\Stab(\alpha)$ two things change.
+\begin{itemize}
+\item The stabilizer contains the twist about $\alpha$, so its exponent is that of $\mathrm{Mod}(S\setminus\alpha)$ plus (at most) $\tfrac12$, not the exponent of $\mathrm{Mod}(S\setminus\alpha)$ alone.
+\item The free-product argument needs the Poincar\'e series of $\Stab(\alpha)$ to diverge at its own exponent. The paper gets divergence for $\mathrm{Mod}(V)$ from statistical convex-cocompactness of $V$ by induction; the same has to be checked for the product $\mathrm{Mod}(S\setminus\alpha)\times\langle T_\alpha\rangle$ acting with the sup metric.
+\end{itemize}
+Alternatively (H2) follows from an upper bound $h_0\le h_{LP}(S\setminus\alpha)+\tfrac12$ together with a dimension count showing this is below $\delta$; the paper does not compute $\delta$, so this route needs a lower bound on $\delta$ that I do not see in the paper. I regard (H2) as a moderate gap of the same kind the paper already handles.
+
+\section{Conclusion}
+\begin{itemize}
+\item The direct count does not follow from the theorems in the paper. The obstruction is specific: conjugates of short reducible classes are neither concave nor short in complexity length.
+\item The count reduces cleanly to (H1) and (H2). (H2) is close to what the paper proves. (H1) is new and is the real work; the natural proof adapts Dowdall--Masur's treatment of finite-order classes.
+\item I found no counterexample to (H1) with a multiplicative slack $\eta$, and no proof.
+\end{itemize}
+\end{document}

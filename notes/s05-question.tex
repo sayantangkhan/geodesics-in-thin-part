@@ -1,0 +1,106 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs,hyperref}
+\newcommand{\teich}{\mathcal{T}}
+\newcommand{\no}{\mathcal{N}}
+\newcommand{\sys}{\teich^{-}_{\varepsilon_t}}
+\newcommand{\de}{d_{\varepsilon_t}}
+\newtheorem*{prop}{Proposition (model)}
+\title{The $S_{0,5}$ question: a negative answer as posed, and the property that rescues it}
+\date{26 November 2026}
+\begin{document}
+\maketitle
+
+\noindent\emph{Status: everything here is in the sup-metric model (a chain of quadrants), not in Teichm\"uller space. The model ignores twists. The Proposition has a proof sketch that I have not written out in full or formalized.}
+
+\section*{Summary}
+\begin{itemize}
+\item The question from the last note asked whether three properties (invariance, being within a factor $1+\kappa$ of the Teichm\"uller metric, monotonicity on product regions) force pseudo-Anosov axes to be strongly contracting. In the model the answer is \textbf{no}, even for $\kappa<1$: a metric with cheap corridors along a self-similar zigzag has all three properties and its projection spread grows logarithmically.
+\item The corridor metric violates a fourth property: \emph{deeper is never dearer} (cost does not go up when a curve is pinched further). With that property added, every metric I tried is contracting, and there is a short potential-function argument for why.
+\item The real metric appears to have the fourth property: the Finsler computations found the cost of base motion strictly decreasing as the two-sided curve deepens, and for the Teichm\"uller norm this direction is forced by the fact that forgetting a puncture cannot increase norms.
+\item So the question to settle is the revised one in Section~\ref{sec:revised}.
+\end{itemize}
+
+\section{The model}
+The axis is the integer line. Curves $\gamma_j$ have gates at $j$, and $\gamma_j,\gamma_{j+1}$ are disjoint. The quadrant $Q_j$ has coordinates $(u,v)$, the depths of $\gamma_j$ and $\gamma_{j+1}$, with the sup metric; consecutive quadrants share a ray. A \emph{conformal} perturbation multiplies the sup metric by a function $c(u,v)$, symmetric in $u,v$ and the same in every quadrant, with $1\le c\le1+\kappa$. Such a metric is invariant, within $1+\kappa$ of the sup metric, and monotone on products.
+
+\section{A counterexample to the question as posed}
+Fix a scale factor $\Lambda$. The \emph{corridor} is the zigzag joining the ray point at depth $\Lambda^k$ to the point at depth $\Lambda^{k-1}$ on the other ray, for all $k$, together with its mirror image. Each leg has sup-length equal to its starting depth. Put $c=1$ on the corridor and $c=1+\kappa$ elsewhere.
+
+From the ray point at depth $w=\Lambda^k$ the corridor reaches the axis at cost about $w/(1-\Lambda^{-1})$, against $(1+\kappa)w$ for going straight down and $w(1+\kappa/2)$ for leaving at the first diagonal. So the corridor is the shortest route once $\Lambda^{-1}$ is small compared with $\kappa$. At each landing the path can continue the zigzag in the same quadrant or start it in the next one, at equal cost. So the nearest axis points of a deep point spread over about $\log_\Lambda$ of its depth.
+
+Simulation, $\kappa=0.5$, $\Lambda=8$:
+\begin{center}
+\begin{tabular}{c|ccc}
+depth of $x$ & $8$ & $64$ & $512$\\\hline
+spread of nearest axis points of $x$ & $0$ & $2$ & $4$\\
+spread of the projection of the ball about $x$ & $2$ & $4$ & $6$
+\end{tabular}
+\end{center}
+The spread grows by $2$ for each factor of $8$ in depth. Strong contraction fails.
+
+In the corridor metric a point on the diagonal at depth $s$ costs $1+\kappa$ while a corridor point with both depths smaller costs $1$. Pinching further makes things dearer.
+
+\section{The fourth property}
+Say $c$ is \emph{pinching-monotone} if it is nonincreasing in each depth. Simulation, $\kappa=0.5$, same depths:
+\begin{center}
+\begin{tabular}{l|ccc}
+profile $c(u,v)$ & $8$ & $64$ & $512$\\\hline
+$1+\kappa e^{-\min(u,v)/5}$ & $2$ & $2$ & $2$\\
+$1+\kappa(1+u+v)^{-0.3}$ & $2$ & $2$ & $2$\\
+$1+\kappa e^{-(u+v)/40}$ & $2$ & $2$ & $2$\\
+random decreasing step functions & $2$ & $2$ & $2$
+\end{tabular}
+\end{center}
+The ball-projection spread is $2$ in every case, and each point has a single nearest axis point. Earlier variants with a direction-dependent tax that decays with the depth of the other curve (\texttt{s4.py}) also gave $2$.
+
+\begin{prop}
+Let $c$ be symmetric, pinching-monotone, with $1\le c\le1+\kappa$ and $\kappa<1$. Then in the quadrant complex with metric $c\cdot\sup$, balls that miss the axis have projection of diameter bounded independently of the radius.
+\end{prop}
+
+\begin{proof}[Proof sketch]
+Let $h$ be the height (sup-distance to the axis) and $\Phi(t)=\int_0^t c(s,s)\,ds$, the cost of descending the diagonal from depth $t$.
+
+\emph{Lower bound.} A point at height $s$ has both depths at most $s$, so $c\ge c(s,s)$ there. A path from $z$ to the axis passes through every height below $h(z)$, so $d'(z,A)\ge\Phi(h(z))-O(1)$.
+
+\emph{Diagonal points.} From $(t,t)$ the diagonal reaches the axis at cost $\Phi(t)+O(1)$. So $\Phi\circ h$ is a potential, sharp on diagonals.
+
+\emph{A crossing.} Let a path go from the ray point $r$ at depth $w$ to the other ray at depth $w'$, crossing the diagonal at $(t,t)$. From $(t,t)$ on, it descends from height $t$ to $w'$ and then moves sideways by $w'$, so that part costs at least $\Phi(t)-\Phi(w')+w'$. Since $d'(r,A)$ is at most the cost up to $(t,t)$ plus $\Phi(t)$,
+\[
+  \text{cost of the crossing}\ \ge\ d'(r,A)-\Phi(w')+w'-O(1)\ \ge\ d'(r,A)-\kappa w'-O(1).
+\]
+
+\emph{Two crossings.} A second crossing, starting at depth $w'$, costs at least $w'$. So reaching the second ray from $r$ costs at least $d'(r,A)+(1-\kappa)w'-O(1)$, which exceeds $d'(r,A)$ unless $w'$ is bounded. Hence a geodesic inside a ball that misses the axis cannot make two full crossings, and its projection moves by a bounded amount.
+\end{proof}
+
+The only place monotonicity enters is the lower bound: at height $s$ nothing is cheaper than the diagonal. The corridor metric breaks exactly this. The threshold $\kappa<1$ enters in the last step.
+
+\section{Does the real metric have the fourth property?}
+\begin{itemize}
+\item For the Teichm\"uller norm, forgetting a puncture is holomorphic and cannot increase norms. This gave, rigorously, that base motion with a puncture pair at separation $s$ costs at least as much as in the pinched surface.
+\item Numerically the excess decreased monotonically as $s\to0$ in all twelve cases tested, and the cost of simultaneous motion relative to the sup decreased with depth as well.
+\item The wall metric is the Teichm\"uller norm restricted to vectors tangent to a wall, so it inherits these comparisons for such vectors.
+\end{itemize}
+This is evidence for one family of directions on one surface. I have not shown that cost is monotone in depth for all directions, and ``pinching further'' needs a precise definition for a Finsler metric that is not conformal to the sup metric.
+
+\section{The revised question}\label{sec:revised}
+\noindent\textbf{Question.} Let $d'$ be a mapping-class-group-invariant Finsler metric on $\teich(S)$ with $d_T\le d'\le(1+\kappa)d_T$, $\kappa<1$, whose norm does not increase under pinching. Are pseudo-Anosov axes strongly contracting for $d'$?
+
+\smallskip
+In the model the answer is yes, by the Proposition. What the model leaves out:
+\begin{itemize}
+\item \emph{twists}: each product-region factor is a hyperbolic plane, not a ray;
+\item \emph{the thick part}: there is no sup structure there, and Minsky's argument for the Teichm\"uller metric uses Kerckhoff's formula;
+\item \emph{more than two disjoint curves}, where the threshold on $\kappa$ may be smaller;
+\item \emph{non-conformal perturbations}: the Proposition is for $c\cdot\sup$ only.
+\end{itemize}
+
+\section{What I would do next}
+\begin{enumerate}
+\item Formalize the Proposition in Lean, to be sure of the sketch.
+\item Extend the model to non-conformal pinching-monotone perturbations and to three mutually disjoint curves, in simulation first.
+\item State and try to prove pinching monotonicity for the wall metric, starting from the forgetful-map argument.
+\item Look for the analogue of the potential $\Phi\circ h$ in Teichm\"uller space: a lower bound for the distance to the axis that is sharp at the most pinched configurations of a given height.
+\end{enumerate}
+
+\end{document}

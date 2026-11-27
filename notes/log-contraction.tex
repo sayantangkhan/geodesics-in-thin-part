@@ -1,0 +1,141 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newcommand{\teich}{\mathcal{T}}
+\newcommand{\de}{d_{\varepsilon_t}}
+\newtheorem{lemma}{Lemma}
+\newtheorem*{claim}{Sketch}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\title{Logarithmic contraction with a small constant}
+\date{27 November 2026}
+\begin{document}
+\maketitle
+
+\noindent\emph{Status (updated): Section~\ref{sec:div} supersedes the lower-bound and divergence parts of Section~\ref{sec:count}.} \emph{Lemma~\ref{lem:log} is proved below and formalized in \texttt{lean/ThinPart/LogContraction.lean} (\texttt{stage\_bound}, \texttt{log\_contraction}; no \texttt{sorry}). Section~\ref{sec:count} is a sketch reconstructed from memory of Yang's arguments and has not been checked against the papers.}
+
+\section{The lemma}
+Let $(X,d)$ be a geodesic space and $A\subset S\subset X$. Let $d_S$ be a geodesic metric on $S$ with
+\[ d\le d_S\le (1+\kappa)\,d+t \quad\text{on } S. \]
+Let $\pi$ be a nearest-point projection to $A$ for $d$, and suppose $A$ is strongly contracting in $(X,d)$: every $d$-ball disjoint from $A$ has $\pi$-image of diameter at most $C_0$.
+
+In our setting $X=\teich(\mathcal N)$, $d$ is the Teichm\"uller metric, $S$ is the one-sided thick set, $d_S=\de$, $A$ is a pseudo-Anosov axis (Minsky, via the double cover), and $\kappa=\varepsilon_d$ is the weak-convexity constant, with $t$ its threshold.
+
+\begin{lemma}\label{lem:log}
+If $B$ is a $d_S$-ball of radius $R$ disjoint from $A$, then
+\[ \operatorname{diam}\pi(B)\;\le\; \frac{2C_0}{\log(1+1/\kappa)}\,\log R\;+\;C_1, \]
+where $C_1$ depends only on $C_0,\kappa,t$.
+\end{lemma}
+\begin{proof}
+Let $x$ be the centre, $y\in B$, and $\sigma$ a $d_S$-geodesic from $x$ to $y$ parametrized by $d_S$-length, of length $L<R$. Put $\rho(s)=R-s$. Every point of $\sigma$ lies in $B$, and $d_S(\sigma(s),A)\ge\rho(s)$, so
+\[ d(\sigma(s),A)\;\ge\; r(s):=\frac{\rho(s)-t}{1+\kappa}. \]
+For $s'\in[s,s+r(s))$ we have $d(\sigma(s),\sigma(s'))\le s'-s<r(s)$, so $\sigma([s,s+r(s)))$ lies in a $d$-ball about $\sigma(s)$ disjoint from $A$, and its projection has diameter at most $C_0$.
+
+Set $s_0=0$ and $s_{k+1}=s_k+r(s_k)$. Then $\rho(s_{k+1})-t=\frac{\kappa}{1+\kappa}\,(\rho(s_k)-t)$, so
+\[ \rho(s_k)-t=\Bigl(\frac{\kappa}{1+\kappa}\Bigr)^{k}(R-t). \]
+After $k=\lceil\log R/\log(1+1/\kappa)\rceil$ stages the remaining length of $\sigma$ is at most $t+1$, and a path of bounded length has bounded projection because $\pi$ is coarsely Lipschitz. Each stage contributes at most $C_0$ (plus a bounded amount at the junctions, again by coarse Lipschitz; this can be absorbed by taking the stages slightly shorter). So $d(\pi x,\pi y)\le C_0\log R/\log(1+1/\kappa)+C_1/2$.
+\end{proof}
+
+\begin{remark}
+(1) The only inputs are strong contraction in the ambient metric and the bilipschitz comparison. No structure of Teichm\"uller space is used, so this is a statement about $(1+\kappa)$-distorted subsets in general.
+
+(2) The constant in front of $\log R$ tends to $0$ as $\kappa\to0$. By Theorem~\texttt{thm:weak-convexity} of the paper, $\kappa=\varepsilon_d$ can be made as small as we like by shrinking $\varepsilon_t$, while $C_0$ depends only on the axis.
+
+(3) The form is sharp in the model: the corridor metric of the previous note needs scale factor $\Lambda\gtrsim1/\kappa$, and its spread grows by a fixed amount per factor of $\Lambda$ in depth, i.e.\ like $\log R/\log(1/\kappa)$.
+
+(4) $\pi$ is the projection for $d$, not for $d_S$. For applications one only needs that geodesics with far-apart projections pass near $A$, and any coarse projection serves.
+\end{remark}
+
+\section{What this should give for counting (sketch)}\label{sec:count}
+Write $c=C_0/\log(1+1/\kappa)$, $a(n)$ for the number of orbit points in the $d_S$-annulus of radius $n$, and $\delta$ for the critical exponent.
+
+\begin{claim}
+\emph{Extension lemma with logarithmic loss.} For $g,h$ of lengths $n,m$, and $f$ chosen from three independent pseudo-Anosovs, a $d_S$-geodesic from $o$ to $gf^kho$ is a $(1+\kappa)$-quasi-geodesic for $d$; it enters a bounded neighbourhood of the axis $gA_f$ at a point whose projection is within $O(c\log n)$ of $go$, and leaves within $O(c\log m)$ of $gf^ko$. If $k\tau_f\gg c\log(nm)$ then
+\[ d_S(o,gf^kho)\ \ge\ n+m+k\tau_f-O(c\log(nm)). \]
+The pair $(g,h)$ is determined by the product up to a ball of radius $O(c\log(nm))$, so with multiplicity $(nm)^{O(\delta c)}$.
+
+\emph{Upper bound.} This gives $a(n)a(m)\le (n+m)^{O(\delta c)}\,a\bigl(n+m+O(c\log(n+m))\bigr)$, hence $a(n)\le n^{p}e^{\delta n}$ with $p=O(\delta c)$.
+
+\emph{Lower bound.} Statistical convex-cocompactness lets one cut most geodesics at an orbit point, with the exceptions growing at rate $\delta_O<\delta$. In Yang's argument this is combined with the upper bound to get the lower bound; with a polynomial loss in the upper bound one expects $a(n)\ge n^{-p'}e^{\delta n}$ with $p'=O(\delta c)$.
+
+\emph{Divergence.} $\sum_n a(n)e^{-\delta n}\ge\sum_n n^{-p'}$ diverges as soon as $p'\le1$.
+\end{claim}
+
+So divergence at the critical exponent would follow for $\varepsilon_t$ small enough that $\delta c\ll1$. Here $\delta\le\delta_{\teich}$ because $d_S\ge d$, and $C_0$ is fixed by the choice of axes, so $\delta c\to0$ as $\varepsilon_t\to0$.
+
+
+\section{Divergence and the lower bound need no contraction}\label{sec:div}
+\emph{Status: the sequence lemma is formalized (\texttt{lean/ThinPart/Divergence.lean}). The cutting inequality is the standard one for statistically convex-cocompact actions; I have reconstructed it, not checked it line by line against Yang's Section~4--5, and the annulus bookkeeping is suppressed.}
+
+Let $a(n)$ count orbit points in the annulus of radius $n$, $\delta$ the critical exponent, $b(n)=a(n)e^{-\delta n}$, and let $o(\ell)$ count the elements of the concave set $O_M$ of length about $\ell$, so $o(\ell)\le Ce^{(\omega_O+\eta)\ell}$ with $\omega_O<\delta$.
+
+\emph{Cutting.} Take $g$ of length about $n+m$ and look at a geodesic $[o,go]$ at time $n$. Either it is within $M$ of an orbit point, and $g=g_1g_2$ with lengths about $n,m$; or it is inside an excursion from time $n-i$ to $n+j$, and $g=g_1ug_2$ with $u\in O_M$ of length about $i+j$. Hence, with $\gamma=\delta-\omega_O-\eta>0$,
+\[ b(n+m)\le C\sum_{i,j\ge0}b(n-i)\,e^{-\gamma(i+j)}\,b(m-j). \]
+\emph{Smoothing.} Fix $0<\theta<\gamma$ and put $\beta(n)=\sum_{i\le n}b(n-i)e^{-\theta i}$. A short computation turns the inequality above into $\beta(n+m)\le C'\beta(n)\beta(m)$.
+
+\emph{Fekete.} If $C'\beta(k)<1$ for some $k$ then $\beta$, hence $b$, decays exponentially, contradicting that $\delta$ is the critical exponent. So $\beta(n)\ge1/C'$ for every $n$. (This is \texttt{submult\_lower\_bound}.)
+
+\emph{Consequences.}
+\begin{itemize}
+\item $\sum_n\beta(n)=\infty$, and $\sum_n\beta(n)=\sum_nb(n)/(1-e^{-\theta})$, so the Poincar\'e series diverges at $\delta$.
+\item $\#\{g: d_S(o,go)\le n\}\ge c\,e^{\delta n}$, and every window of fixed width $W$ ending at $n$ contains at least $c\,e^{\delta n}$ orbit points.
+\end{itemize}
+Only statistical convex-cocompactness and the fact that $d_S$ is a geodesic metric are used. Contraction is needed only for the upper bound, where Lemma~\ref{lem:log} should give $a(n)\le n^pe^{\delta n}$ with $p\to0$ as $\varepsilon_t\to0$.
+
+
+\section{Exponential genericity by transfer from the Teichm\"uller metric}\label{sec:generic}
+\emph{Status: the arithmetic is formalized (\texttt{lean/ThinPart/GenericTransfer.lean}). The inputs are quoted from Choi--Kim and Yang and not re-verified.}
+
+There is no need to redo Yang's genericity proof for $d_S$. Write $d$ for the Teichm\"uller metric, and $NC$ for the set of mapping classes that are not strongly contracting for $d$ on $\teich(\mathcal N)$.
+
+\emph{Inputs, all for the Teichm\"uller metric.}
+\begin{itemize}
+\item Choi--Kim, Theorem~4.1(1): the action on $(\teich(\mathcal N_{g,p}),d)$ is statistically convex-cocompact when $g+p>3$; pseudo-Anosovs are strongly contracting by Minsky.
+\item Yang (arXiv:1707.06006), Theorem~A: for such an action the non-contracting elements are growth tight, i.e.\ $\#\{g\in NC: d(o,go)\le R\}\le Ce^{(\delta_{\teich}-c_0)R}$ for some $c_0>0$.
+\item Choi--Kim, Corollary~4.2: $\#\{g: d(o,go)\le r\}\ge c\,e^{\delta_{\teich}r}$.
+\end{itemize}
+
+\emph{Transfer.} Since $d\le d_S\le(1+\kappa)d+t$ on orbit points,
+\[ \{g\in NC: d_S\le R\}\subset\{g\in NC:d\le R\},\qquad \{g:d_S\le R\}\supset\{g: d\le (R-t)/(1+\kappa)\}. \]
+Hence
+\[ \frac{\#\{g\in NC:d_S(o,go)\le R\}}{\#\{g:d_S(o,go)\le R\}}\le K\exp\Bigl(-\bigl(c_0-\tfrac{\kappa}{1+\kappa}\delta_{\teich}\bigr)R\Bigr). \]
+This decays exponentially as soon as $\kappa\,\delta_{\teich}/(1+\kappa)<c_0$. Both $c_0$ and $\delta_{\teich}$ are constants of the Teichm\"uller metric and do not depend on $\varepsilon_t$, so this is one more smallness condition on $\varepsilon_d$.
+
+\emph{Remarks.}
+(1) No contraction in $d_S$ and no statistical convex-cocompactness in $d_S$ is used.
+(2) The exceptional set is $NC$, defined through the Teichm\"uller metric. To match the paper's statement one needs that a reducible class preserving a two-sided curve lies in $NC$ (the half of Lemma~\texttt{lem:strongly-contract-class} that is about the Teichm\"uller metric, which is not the disputed half).
+(3) \textbf{This does not meet the goal of an independent fix.} Corollary~4.2 is their Theorem~4.1(1) plus Yang's Theorem~B, and the growth-tightness input also needs their Theorem~4.1(1). So the whole argument rests on their main theorem. An independent version needs (i) the lower bound in $d_S$, which Section~\ref{sec:div} gets from statistical convex-cocompactness in $d_S$ alone, and (ii) a direct bound, at a rate below $\delta_S$, on the number of classes preserving a two-sided curve. For (ii) the expected rate is $\max(\delta_S/2,\,h_{\mathrm{sub}})$, where $h_{\mathrm{sub}}$ is the largest entropy of a proper subsurface; this is unproved.
+(4) The same inclusions give $\delta_{\teich}/(1+\kappa)\le\delta_S\le\delta_{\teich}$.
+\section{The entry point of a geodesic}
+This is the step behind the extension lemma with logarithmic loss. Proof written here, not formalized.
+
+Let $x$ be at $d_S$-distance $D$ from $A$ and let $\sigma$ be a $d_S$-geodesic from $x$ to a point whose projection is far from $\pi x$. Let $e$ be the first point of $\sigma$ within $D^*$ of $A$, where $D^*$ is a constant with $(D^*-t)/(C_0(1+\kappa))\ge2(1+\kappa)$. Then $d(\pi x,\pi e)\le O(c\log D)+C$.
+
+\emph{Proof.} Let $w=\sigma(D-t-1)$. By Lemma~\ref{lem:log} the projection moves at most $c\log D$ up to $w$; the same applies to the $d_S$-nearest point $a_x$ of $A$, so $d(\pi x,a_x)\le c\log D+C$. Between $w$ and $e$ the path stays above height $D^*$, so by the stage argument it needs length at least $(\Delta'/C_0-1)(D^*-t)/(1+\kappa)$ to move the projection by $\Delta'$. As $\sigma$ is a geodesic, that length is at most $d_S(x,e)-(D-t-1)\le(1+\kappa)(\Delta'+2c\log D)+C$. The choice of $D^*$ gives $\Delta'\le 2c\log D+C$. \qed
+
+\section{What Choi's paper does and does not give}
+Read: Sections 1--5 and the start of Section 6 of arXiv:2408.00603v3; Sections 6 (end) and 7 not read.
+\begin{itemize}
+\item Results are for word metrics on Cayley graphs (cocompact), and give density one with rate $K/\sqrt R$ (improved to superpolynomial in Section 6), not exponential genericity. There are no growth estimates, no Poincar\'e series, nothing for non-cocompact actions.
+\item His weak contraction: a ball of radius half the distance to the axis has bounded projection. Ours is the same with $\tfrac12$ replaced by $1/(1+\kappa)$.
+\item He inserts an axis segment of \emph{fixed} length and gets an error that is a fixed small fraction of the lengths; he notes this alone is fatal for injectivity and uses weak proper discontinuity on the curve complex to get around it. We insert a segment of length $\sim\log n$ and get error $O(c\log n)$, which costs only a polynomial factor.
+\item He states the growth theory of groups with weakly contracting elements as a goal, not a result.
+\end{itemize}
+\section{What does not come for free}
+\begin{itemize}
+\item The theorems of Yang and Coulon quoted in the introduction all have a strongly contracting element as a hypothesis. With logarithmic contraction none of them can be cited; each has to be re-proved with polynomial error terms. The Hopf--Tsuji--Sullivan statement in particular needs a shadow lemma, which would hold only up to polynomial factors, and I have not checked whether the ergodicity arguments survive that.
+\item Purely exponential growth becomes $n^{-p'}e^{\delta n}\le a(n)\le n^{p}e^{\delta n}$.
+\item Exponential genericity: see Section~\ref{sec:generic}; it transfers from the Teichm\"uller metric and needs no new proof.
+\item The paper fixes $\varepsilon_d<(6g-12)^{-2}$. The threshold needed for $p'\le1$ is a second smallness condition of the same kind.
+\end{itemize}
+
+\section{Literature (searched 27 November 2026)}
+\begin{itemize}
+\item Arzhantseva--Cashen--Gruber--Hume, \emph{Characterizations of Morse quasi-geodesics via superlinear divergence and sublinear contraction}, Doc.\ Math.\ 22 (2017), arXiv:1601.01897. Morse $\Leftrightarrow$ sublinearly contracting; the term ``logarithmically contracting'' appears there.
+\item Yang, \emph{Statistically convex-cocompact actions of groups with contracting elements}, arXiv:1612.03648. The upper bound of Theorem~B uses only the extension lemma and a sub-multiplicative inequality $a_na_m\le\sum_{|j|\le k}a_{n+m-j}$; no Patterson--Sullivan measure. The lower bound is a counting argument compared against the upper bound. (Structure read from summaries of the middle sections, not verbatim.)
+\item Choi, \emph{Counting pseudo-Anosovs as weakly contracting isometries}, arXiv:2408.00603. Describes itself as a quasi-isometry invariant counting theory: pseudo-Anosovs are generic in every Cayley graph. This is the closest existing work to what we need and should be read before redoing genericity by hand.
+\item Ding--Mart\'inez-Granado--Zalloum, \emph{Growth tightness and genericity for word metrics from injective spaces}, arXiv:2407.02378. Transfers strict inequalities between growth rates from a metric with strongly contracting elements to nearby word metrics. Same spirit (perturbing the metric), different closeness notion.
+\item Chawla--Choi--He--Rafi, \emph{Random walks on groups and superlinear-divergent geodesics}, arXiv:2310.18506. Central limit theorem under a quasi-isometry invariant hypothesis; random walks, not counting.
+\item Qing--Yang, \emph{Genericity of sublinearly Morse directions in general metric spaces}, arXiv:2404.18762. Patterson--Sullivan measure for SCC actions, but still assumes contracting elements.
+\item Not found: any orbit-counting, divergence or Hopf--Tsuji--Sullivan result under Morse or logarithmic contraction alone.
+\end{itemize}
+\end{document}
