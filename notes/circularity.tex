@@ -1,0 +1,153 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newcommand{\teich}{\mathcal{T}}
+\newcommand{\et}{\varepsilon_t}
+\newcommand{\ed}{\varepsilon_d}
+\newcommand{\en}{\varepsilon_n}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\title{Are the circular dependencies between constants real?}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\sloppy
+
+\section{Verdict}
+\begin{itemize}
+\item \textbf{No cycle is genuine.} All three apparent cycles in \texttt{constants.pdf} can be put in a linear order. Your guess is right for one of them: the conditions on $\et$ that refer back to $\et$ come from lower complexity subsurfaces, and are resolved by taking the worst constant over the finitely many topological types.
+\item \textbf{But ordering the constants exposed two real problems} in the proof of weak convexity, neither of them circular:
+\begin{enumerate}
+\item The proof needs the error in the product region theorem to tend to $0$ as $\et\to0$. Minsky's theorem gives a fixed additive constant. This is repairable by choosing the step $\delta$ \emph{large} instead of small (Section~\ref{sec:delta}), and the repair also removes the cycle.
+\item The treatment of endpoints near the boundary of $S$ needs a path that stays inside $S$, and the coarse tools in the paper cannot produce one (Section~\ref{sec:endpoint}). This is now resolved by a citation: see Section~\ref{sec:endproof}.
+\end{enumerate}
+\end{itemize}
+
+\section{What Minsky's theorem says}\label{sec:minsky}
+I read the arXiv version (math/9407222). Theorem~6.1 there: given $\varepsilon\in(0,\varepsilon_1)$ there is a constant $a_0$, depending on the collar constants $\varepsilon_0,\varepsilon_1$ and the topological type, such that $|d_{\teich}-d_X\circ\Pi|\le a_0$ on the $\varepsilon$-thin region. The introduction writes the constant as $c(\chi(S),\varepsilon)$. Nowhere does the paper say the error tends to $0$ with $\varepsilon$; the only description is ``bounded additive distortion''. (Also: Minsky's $d_{\mathbf H}$ is half the usual hyperbolic distance.)
+
+Theorem \texttt{thm:prno} in the paper says ``for any $c>0$ there exists $\et$'' and its proof ends ``applying Minsky's product region theorem \dots{} the result follows''. So the statement is stronger than what is cited. It is used in that strong form in two places:
+\begin{itemize}
+\item \texttt{weak-convex-core.tex:179}: ``pick $\et'$ small enough so that $2c(\et')/\delta<\ed$'';
+\item \texttt{entropy-equality.tex:284}: additive error $c<\en$ in the packing bound.
+\end{itemize}
+The use at \texttt{thin-part.tex:190} (Margulis function) only needs some constant.
+
+Below, $a_0$ and $\varepsilon_1$ denote Minsky's constants, taken to be the maximum and the minimum over the surface and all its subsurface types (finitely many).
+
+\section{Cycle 1: $\delta$ and $\et'$}\label{sec:delta}
+\emph{As written:} $\delta$ is chosen small so that on each segment $[p_i,p_{i+1}]$ a one-sided curve stays short, where ``short'' means below $\et'$; then $\et'$ is chosen in terms of $\delta$.
+
+\emph{Resolution.} The only property needed is that every curve entering the estimate is below the product region threshold $\varepsilon_1$ along the whole segment. Wolpert's lemma gives that for free: hyperbolic lengths change by a factor at most $e^{2d}$ over Teichm\"uller distance $d$. So the order is linear:
+\[ a_0,\ \varepsilon_1\ \longrightarrow\ \ed\ \longrightarrow\ \delta:=2a_0/\ed\ \longrightarrow\ \et':=\varepsilon_1e^{-2\delta}\ \longrightarrow\ \et:=\et'e^{-2\delta(1+\ed)}. \]
+\begin{lemma}\label{lem:step}
+With these choices, let $p,q\in\teich(\mathcal N)$ with $d(p,q)\le\delta$, and let $p',q'$ be obtained by raising to $\et'$ every one-sided curve shorter than $\et'$. Then $d(p',q')\le d(p,q)+2a_0\le\delta(1+\ed)$, and the geodesic $[p',q']$ lies in $S_{\et}$.
+\end{lemma}
+\begin{proof}[Proof sketch]
+Let $\Gamma$ be the set of one-sided curves shorter than $\et'$ at $p$ or at $q$. Each has length below $\et'e^{2\delta}=\varepsilon_1$ at both points, so $\Gamma$ is a multicurve and $p,q,p',q'$ all lie in the $\varepsilon_1$-thin region of $\Gamma$. In the product $X_\Gamma$ the factor of a one-sided curve is a line with coordinate $\log(1/\ell)$; passing from $(p,q)$ to $(p',q')$ applies the map $\max(\cdot,\log(1/\et'))$-clamp to each such coordinate, which is $1$-Lipschitz, and leaves the other factor unchanged. So $d_X$ does not increase, and two applications of the product region theorem give the first claim. For the second, $p',q'\in S_{\et'}$ and the segment has length at most $\delta(1+\ed)$, so by Wolpert's lemma every one-sided curve has length at least $\et'e^{-2\delta(1+\ed)}=\et$ on it (using the nearer endpoint would give a better exponent).
+\end{proof}
+Consequences of this ordering.
+\begin{itemize}
+\item It uses only the bounded-error form of the product region theorem. The multiplicative loss $2a_0/\delta$ is made small by taking long steps, not by shrinking the error.
+\item The case distinction in the paper's proof (both endpoints modified, or only one, with the ``last point outside'' reduction) is not needed: the clamp does nothing at an endpoint already in $S_{\et'}$.
+\item $\et$ is explicit: $\et=\varepsilon_1\exp(-(4+2\ed)\cdot2a_0/\ed)$. So $\et$ is exponentially small in $1/\ed$.
+\item Weak convexity then holds for \emph{every} smaller threshold too: given $\varepsilon\le\et$, run the argument with $\et'$ replaced by $\varepsilon e^{2\delta(1+\ed)}\le\et'$. This is the ``for all $\et<\et^*$'' form that the rest of the paper needs, and $\delta$, hence the multiplicative constant, does not change.
+\end{itemize}
+One detail to state in the paper: ``raising a curve to length $\et'$'' is defined through Fenchel--Nielsen coordinates, so it depends on a pants decomposition. In the lemma one should use a pants decomposition containing all curves shorter than $\varepsilon_1$ at the point; these include every curve of $\Gamma$ for both segments adjacent to the point, so the definition is consistent along the chain $p_0,p_1,\dots$
+
+\section{Cycle 2: the conditions on $\et$ that mention $\et$}
+The dotted arrows into $\et$ in the graph were: product region theorem, volume bound, active intervals. None is a cycle.
+\begin{itemize}
+\item \emph{Product region theorem.} With Section~\ref{sec:minsky} this is just $\et\le\varepsilon_1$, a universal upper bound, already implied by Section~\ref{sec:delta}.
+\item \emph{Packing bound, $c<\en$.} With a fixed error $a_0$ this cannot be arranged by shrinking $\et$. Reverse the arrow: $\en$ is a free parameter, so choose $\en>a_0$. I found no place that needs $\en$ small (the only other condition is $2\en/\tau<\varepsilon_{\mathrm{err}}/2$, met by enlarging $\tau$).
+\item \emph{Volume bound} (\texttt{appendix.tex:145}): ``$\et$ small enough'' is again an upper bound depending only on topology.
+\item \emph{Active intervals} (\texttt{linear-gap.tex:99}): this threshold belongs to the Teichm\"uller geometry of $[x,y]$ and need not equal the threshold that defines $S$. Give it its own symbol. I have not checked whether some step of Section~6 uses that the two are equal.
+\end{itemize}
+All of these are upper bounds on $\et$, and by the last bullet of Section~\ref{sec:delta} weak convexity holds below a threshold. So the admissible set for $\et$ is an interval $(0,\et^*(\ed)]$ and is not empty.
+
+\section{Cycle 3: the induction on subsurfaces}
+This is the case you suspected. The statement for $\mathcal S$ at threshold $\et$ uses, for each proper subsurface $V$:
+\begin{itemize}
+\item entropy equality for the core of $\teich(V)$ \emph{at the same $\et$} (\texttt{entropy-equality.tex:463});
+\item hence statistical convex-cocompactness for $V$, through Theorem \texttt{thm:entropy-equality-implies-scc}, which needs weak convexity of the core of $\teich(V)$ with its own bound on $\ed$ and ``$\et$ small enough'' (\texttt{thin-part.tex:472});
+\item hence divergence for $V$, and the entropy gap $h$ with $h_{\mathrm{NP}}(V)<h<h_{\mathrm{NP}}(\mathcal S)$, which feeds $\mathbf C$ and the linear gap constant $c$.
+\end{itemize}
+So ``$\et$ small enough'' for $\mathcal S$ contains ``$\et$ small enough for every $V$''. This looks circular only because one symbol is used at every level. It is a finite recursion on topological type:
+\begin{enumerate}
+\item Fix $\ed$ below the bound required for $\mathcal S$ and for every subsurface type. (If the bound is $(6g-12)^{-2}$ with the complexity of the subsurface in place of $g$, the bound for $\mathcal S$ is the smallest.)
+\item Take $a_0$, $\varepsilon_1$ uniform over subsurface types, as in Section~\ref{sec:minsky}. Then $\delta$, $\et'$, $\et$ from Section~\ref{sec:delta} work for all types at once.
+\item The remaining constants ($h$, $\mathbf C$, $c$, $\varepsilon_{\mathrm{err}}$, $R$) are chosen inside the inductive step for $\mathcal S$, after the statements for all $V$ are known at this $\et$. They do not feed back into $\et$.
+\end{enumerate}
+What the paper should say explicitly: the theorem is proved for all surfaces of complexity at most that of $\mathcal N_g$ simultaneously, for one pair $(\ed,\et)$ chosen at the start in terms of the top surface. At present ``for the remainder of this paper, we fix $\ed$ \dots{} and a value of $\et$'' (\texttt{weak-convex-core.tex:202}) refers to $\mathcal N_g$ only.
+
+\section{The linear order}
+\begin{gather*} g\ \to\ (a_0,\varepsilon_1)\ \to\ \ed\ \to\ \delta\ \to\ \et'\ \to\ \et\ \to\ t\\ \to\ \en\ \to\ (\text{volume, Margulis constants})\ \to\ \varepsilon_{\mathrm{err}}\ \to\ \tau\ \to\ R \end{gather*}
+for Sections 3--4, and inside the induction, for each $\mathcal S$ in order of complexity,
+\[ \varepsilon_b\ \to\ h\ \to\ \mathbf C\ \to\ c\ \to\ (\varepsilon_{\mathrm{err}},\varepsilon_{\mathrm{ent}})\ \to\ R . \]
+For the new section: $(f_1,f_2,f_3,o)\to C_0$ before $\ed$; then $c=C_0/\log(1+1/\ed)$ and the degree $r$; the additive constants after $t$.
+
+\section{The endpoint problem}\label{sec:endpoint}
+This is the definition of $t$. The chain argument above handles endpoints in $S_{\et'}$. For $w\in S_{\et}\setminus S_{\et'}$ the paper says: raise the short one-sided curves to get $w'\in S_{\et'}$ and ``prepend a path joining $w$ with $w'$'' (\texttt{weak-convex-core.tex:187}). That path has to lie in $S_{\et}$, and its length has to be bounded independently of $w$.
+
+The distance $d(w,w')$ is bounded, by about $\log(\et'/\et)+a_0$. But the Teichm\"uller geodesic $[w,w']$ need not stay in $S_{\et}$: Wolpert's lemma, or the product region theorem, only shows that one-sided lengths along it stay above $\et$ times a constant less than $1$. Replacing the geodesic by a chain of shorter geodesics has the same defect at every link. This is the one place where an attempt to order the constants keeps producing a smaller threshold, and it is a consequence of using coarse estimates for a statement about a path staying on one side of a hypersurface.
+
+What is needed is infinitesimal:
+\begin{lemma}[needed, not proved]
+There are $T$ and $\varepsilon_2$ such that for $\et<\varepsilon<\varepsilon_2$ every point of $S_{\et}$ can be joined to $S_{\varepsilon}$ by a path in $S_{\et}$ of length at most $T\log(\varepsilon/\et)+T$.
+\end{lemma}
+A route I believe but have not carried out: a vector field of bounded Teichm\"uller norm along which $\log\ell_\gamma$ increases at rate at least $1$ for every one-sided $\gamma$ shorter than $\varepsilon$, and decreases at rate at most $\tfrac12$ for every other one-sided curve. The Fenchel--Nielsen field $\sum_\gamma\partial/\partial\log\ell_\gamma$ over short one-sided $\gamma$ is the candidate; one needs a bound on its Teichm\"uller norm and on its effect on curves disjoint from the short ones (curves crossing a short curve are long by the collar lemma). Both are statements of Wolpert type about gradients of length functions near the boundary. The Jenkins--Strebel ray of a single short curve increases its extremal length at the exact rate $e^{2s}$, which would settle the case of one short curve if $S$ were defined by extremal length; for several short curves at once I do not see that it suffices.
+
+Where it matters: every use of $d_{\et}\le(1+\ed)d+t$ at points that are not known to be in $S_{\et'}$. Orbit points of a basepoint chosen in $S_{\et'}$ are fine. Net points and points on $d_{\et}$-geodesics are not, and the logarithmic contraction lemma applies the comparison at points of a $d_{\et}$-geodesic.
+
+With the lemma, $t$ depends only on $\delta$, $\ed$, $a_0$ and $T$ if one always takes $\varepsilon=\et e^{2\delta(1+\ed)}$; it does not grow as $\et\to0$, contrary to what I wrote in \texttt{constants.pdf}.
+
+
+\section{The endpoint lemma from citable results}\label{sec:endproof}
+\emph{Added after a literature search. This supersedes the ``needed, not proved'' status in Section~\ref{sec:endpoint}; no induction on subsurfaces and no new estimate is required.}
+
+\subsection*{Inputs}
+\begin{itemize}
+\item[(B)] \emph{Bishop; Alessandrini--Liu--Papadopoulos--Su--Sun.} [ALPSS] = \emph{On Fenchel--Nielsen coordinates on Teichm\"uller spaces of surfaces of infinite type}, arXiv:1003.0980, Lemma~8.2: if two hyperbolic structures have Fenchel--Nielsen coordinates, for a pants decomposition with all lengths at most $N$, with the same twists, then there is a quasiconformal map in the right homotopy class with
+$\log K\le 3C(N)\,\sup_i|\log(\ell_i/\ell_i')|$. The constant depends only on the upper bound $N$; no lower bound on lengths is assumed. It is deduced from Bishop, \emph{Quasiconformal mappings of Y-pieces}, Rev.\ Mat.\ Iberoam.\ 18 (2002), Theorem~1.1. In terms of the Teichm\"uller distance: $d\le A\,\sup_i|\log(\ell_i/\ell_i')|$ with $A=\tfrac32C(N)$.
+\item[(W)] \emph{Wolpert's lemma.} Hyperbolic lengths change by a factor at most $e^{2d}$ over Teichm\"uller distance $d$.
+\item[(Be)] \emph{Bers constant and the collar lemma.} There is $\varepsilon_M$ such that curves shorter than $\varepsilon_M$ are pairwise disjoint, and any such family extends to a pants decomposition with all lengths at most a constant $N$ depending only on the topology.
+\end{itemize}
+
+\begin{lemma}[Endpoint lemma]\label{lem:end}
+Let $\rho>1$ and $0<\varepsilon\le\varepsilon_M\rho^{-(1+2A)}$. Every $w\in S_\varepsilon$ can be joined to a point of $S_{\rho\varepsilon}$ by a path in $S_\varepsilon$ of length at most $A\log\rho$.
+\end{lemma}
+\begin{proof}
+Put $\varepsilon''=\varepsilon\rho^{1+2A}\le\varepsilon_M$ and let $\Gamma$ be the set of one-sided curves shorter than $\varepsilon''$ at $w$. By (Be), $\Gamma$ extends to a pants decomposition with lengths at most $N$. For $s\in[0,\log\rho]$ let $w_s$ have the same Fenchel--Nielsen coordinates as $w$ except
+\[ \ell_\gamma(w_s)=\max\bigl(\ell_\gamma(w),\,\varepsilon e^{s}\bigr),\qquad\gamma\in\Gamma. \]
+Then $\sup_i|\log(\ell_i(w_s)/\ell_i(w_{s'}))|\le|s-s'|$, so by (B) the path $s\mapsto w_s$ is $A$-Lipschitz and has length at most $A\log\rho$.
+
+A one-sided curve in $\Gamma$ has length at least $\varepsilon e^s$ at $w_s$, by construction. A one-sided curve $\beta\notin\Gamma$ has $\ell_\beta(w)\ge\varepsilon''$, and $d(w,w_s)\le As$, so by (W)
+\[ \ell_\beta(w_s)\ \ge\ \varepsilon''e^{-2As}\ \ge\ \varepsilon\rho^{1+2A}\rho^{-2A}=\rho\varepsilon. \]
+So $w_s\in S_{\varepsilon e^s}\subset S_\varepsilon$ for all $s$, and $w_{\log\rho}\in S_{\rho\varepsilon}$.
+\end{proof}
+The point of the proof: the curves being raised are Fenchel--Nielsen coordinates, so their lengths are controlled exactly, and the only curves controlled coarsely start a definite factor above $\varepsilon$. That is what the product region theorem could not provide.
+
+\subsection*{Non-orientable surfaces}
+(B) is stated for oriented surfaces. Apply it in the orientation double cover: a pants decomposition of $\mathcal N$ containing $\Gamma$ lifts to a pants decomposition of the cover with lengths at most $2N$; the lifts of $w_s$ and $w_{s'}$ differ only in the lengths of the lifts of the curves in $\Gamma$, by the same ratios, and have the same twists (the twist about the lift of a one-sided curve is fixed by the symmetry, as in the proof of \texttt{thm:prno}). Since $\teich(\mathcal N)$ embeds isometrically, the distance bound passes down. No equivariance of the quasiconformal map is needed, only the distance.
+
+\subsection*{Use in weak convexity}
+Take $\rho=e^{2\delta(1+\ed)}$, so that $S_{\rho\et}=S_{\et'}$. The additive term $t$ is then bounded by $2A\log\rho=4A\delta(1+\ed)$ plus the constants of the chain argument: it depends on $\ed$ only. The extra smallness condition is $\et\le\varepsilon_M\rho^{-(1+2A)}$, one more upper bound on $\et$.
+
+\subsection*{What I have not checked}
+\begin{itemize}
+\item I read [ALPSS] (ar5iv text), not Bishop's paper. [ALPSS] state Bishop's theorem for pairs of pants with geodesic boundary and say the general case of their Theorem~3.3 follows from Bishop's Theorem~1.1 by repeated application.
+\item \emph{Cusps.} [ALPSS] Section~8 does not discuss pants with cusps. For closed $\mathcal N_g$ this is irrelevant. It matters if weak convexity is needed for punctured subsurfaces in the induction; then check whether Bishop's theorem allows boundary length $0$ for the boundaries whose length is not being changed (I expect so, but have not seen the statement).
+\item The twist convention in [ALPSS] Lemma~8.2 (``same twists'') should be matched with the one used for the lift of a one-sided curve.
+\item [ALPSS] has a visibly wrong explicit formula in the proof of their twist lemma (8.3). We do not use that lemma.
+\end{itemize}
+
+\section{Summary of proposed changes to the weak convexity section}
+\begin{enumerate}
+\item State \texttt{thm:prno} with a fixed constant $a_0$ for $\et<\varepsilon_1$, as in Minsky.
+\item State \texttt{thm:weak-convexity} as: for every $\ed>0$ there is $\et^*$ such that for all $\et<\et^*$ the set $S_{\et}$ is $\ed$-weak convex, with $t$ depending only on $\ed$.
+\item Replace the choice of $\delta$ and $\et'$ by the order of Section~\ref{sec:delta} and Lemma~\ref{lem:step}.
+\item Add the endpoint lemma, Lemma~\ref{lem:end}, citing Bishop and [ALPSS].
+\item Choose $\en>a_0$; separate the symbols for the four roles of $\et$.
+\item Say that $(\ed,\et)$ is fixed once for all surfaces of complexity up to that of $\mathcal N_g$.
+\end{enumerate}
+\end{document}

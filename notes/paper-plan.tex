@@ -22,6 +22,7 @@
 \section{Summary}
 \begin{itemize}
 \item The technical core (weak convexity, complexity length, entropy equality, statistical convex-cocompactness in $\de$) is unchanged, with \textbf{one exception}: the proof of Lemma \texttt{lem:entropy-inequality} cites \Y{} Corollary~5.4 (line 464 of \texttt{entropy-equality.tex}), whose hypothesis includes a contracting element for the metric in use. That citation has to be replaced by the divergence statement of the new section, which needs no contraction. I had not flagged this before; see Section~\ref{sec:core}.
+\item \textbf{The proof of weak convexity needs repair} (added 29 November, after ordering the constants; details in \texttt{notes/circularity.tex}). It uses the product region theorem with an error that tends to $0$, which Minsky does not prove, and it does not construct the path that brings an endpoint near the boundary of $S$ into the interior. Both are fixed without new estimates: by reordering the constants, and by a citation to Bishop and Alessandrini--Liu--Papadopoulos--Su--Sun. See Section~\ref{sec:wc}.
 \item Lemma \texttt{lem:strongly-contract-class}(i) becomes ``pseudo-Anosovs are logarithmically contracting'', with a half-page proof.
 \item A new section proves three things: divergence at the critical exponent, the lower bound $A e^{hR}$, and the upper bound $BR^{p}e^{hR}$. About four to five pages.
 \item In the introduction and abstract: purely exponential growth is replaced by the two-sided bound with a polynomial factor; exponential genericity and the Hopf--Tsuji--Sullivan theorem are removed; the sentences that say Yang's and Coulon's theorems apply are rewritten.
@@ -48,11 +49,11 @@ The Poincar\'e series of $\mcg(\mathcal N_g)$ for $\de$ diverges at $h$.
 \begin{theorem}[Growth]\label{thm:growth}
 There are $A,B>0$ and $r\ge0$ such that for $R\ge1$
 \[ A\,e^{hR}\ \le\ \#\bigl(\mcg(\mathcal N_g)p\cap B_R(p)\bigr)\ \le\ B\,R^{r}\,e^{hR}. \]
-Moreover $r\le K\,h\,C_0/\log(1+1/\varepsilon_d)$ for an absolute constant $K$, where $C_0$ depends only on a fixed choice of three independent pseudo-Anosovs. In particular for every $r_0>0$ the bound holds with $r=r_0$ once $\varepsilon_t$ is small enough.
+Moreover $r\le K\,h\,C_0/\log(1+1/\varepsilon_d)$ for an absolute constant $K$, where $C_0$ depends only on a fixed choice of three independent pseudo-Anosovs. In particular for every $r_0>0$ the bound holds with $r=r_0$ once $\varepsilon_d$ is small enough.
 \end{theorem}
 Three points about how to phrase Theorem~\ref{thm:growth}.
 \begin{itemize}
-\item It is a family of statements, one for each $\varepsilon_t$: the metric, $h$, $A$ and $B$ all depend on $\varepsilon_t$. ``Arbitrarily small degree'' means small for small $\varepsilon_t$, not for a fixed metric.
+\item It is a family of statements, one for each $\varepsilon_d$: the threshold $\varepsilon_t$ is forced by $\varepsilon_d$ (it is exponentially small in $1/\varepsilon_d$), and the metric, $h$, $A$ and $B$ all depend on it. ``Arbitrarily small degree'' means small for small $\varepsilon_d$, not for a fixed metric. Shrinking $\varepsilon_t$ with $\varepsilon_d$ fixed does not help.
 \item The decay of $r$ is slow, like $1/\log(1/\varepsilon_d)$. $h$ stays bounded because $\de\ge d$ gives $h\le h_{\teich}$.
 \item With the constants as in the notes $K$ is of order $100$. It has not been optimised and I would not print a value.
 \end{itemize}
@@ -76,6 +77,21 @@ Three points about how to phrase Theorem~\ref{thm:growth}.
 \medskip
 \noindent\emph{No circularity.} Proposition~\ref{prop:div} is a statement about any proper action on a geodesic space with a statistically convex-cocompact orbit. In Lemma \texttt{lem:entropy-inequality} it is applied to $V$, for which SCC is the inductive hypothesis. So the new section can sit at the end of the paper and be referred to forwards, provided the proposition is stated in that generality. If you prefer no forward reference, the proposition and its half-page proof fit in \texttt{preliminaries.tex} after the definition of SCC.
 
+
+\section{Changes to the weak convexity section}\label{sec:wc}
+\emph{Added 29 November. Full argument in \texttt{notes/circularity.tex}; dependency graph in \texttt{notes/constants.tex}.}
+\begin{enumerate}
+\item \textbf{Statement of the product region theorem} (\texttt{thm:prno}, \texttt{appendix.tex:62} and \texttt{weak-convex-core.tex:130}). Minsky's Theorem~6.1 gives a fixed additive constant $a_0$ for all thresholds below $\varepsilon_1$. The paper states ``for any $c>0$ there exists $\varepsilon_t$''. Restate with a fixed $a_0$.
+\item \textbf{Order of constants in the proof of weak convexity} (\texttt{weak-convex-core.tex:140--195}). Replace ``$\delta$ small, then $\varepsilon_t'$ with $2c(\varepsilon_t')/\delta<\varepsilon_d$'' by
+\[ \varepsilon_d\ \to\ \delta=2a_0/\varepsilon_d\ \to\ \varepsilon_t'=\varepsilon_1e^{-2\delta}\ \to\ \varepsilon_t=\varepsilon_t'e^{-2\delta(1+\varepsilon_d)}. \]
+The step is long, not short; Wolpert's lemma keeps the relevant curves below $\varepsilon_1$ along each step. This removes the apparent circularity between $\delta$ and $\varepsilon_t'$ and the case distinction in the proof.
+\item \textbf{Statement of weak convexity.} For every $\varepsilon_d$ there is $\varepsilon_t^*$ such that $S_{\varepsilon_t}$ is $\varepsilon_d$-weak convex for \emph{all} $\varepsilon_t<\varepsilon_t^*$, with $t$ depending on $\varepsilon_d$ only. The rest of the paper imposes several further upper bounds on $\varepsilon_t$ and needs this form.
+\item \textbf{Endpoint lemma} (new; replaces ``prepend a path joining $w$ with $w'$'', \texttt{weak-convex-core.tex:187}). For $\rho>1$ and $\varepsilon$ small, every point of $S_\varepsilon$ is joined to $S_{\rho\varepsilon}$ by a path in $S_\varepsilon$ of length at most $A\log\rho$. Proof: raise the short one-sided curves in Fenchel--Nielsen coordinates; the path is $A$-Lipschitz by [ALPSS, Lemma~8.2]; other one-sided curves start a factor $\rho^{1+2A}$ above $\varepsilon$ and lose at most $\rho^{2A}$ by Wolpert's lemma.
+\item \textbf{Packing bound} (\texttt{entropy-equality.tex:284}) asks for product region error $c<\varepsilon_n$. With a fixed error, choose the net parameter $\varepsilon_n>a_0$ instead.
+\item \textbf{One choice of $(\varepsilon_d,\varepsilon_t)$ for all subsurface types.} The induction uses the theorem for every proper subsurface at the same $\varepsilon_t$. Take $a_0$, $\varepsilon_1$ and the Bishop constant uniformly over the finitely many types and fix $(\varepsilon_d,\varepsilon_t)$ once. This is why some conditions on $\varepsilon_t$ appear to refer to $\varepsilon_t$; there is no real circularity.
+\item \textbf{Notation.} $\varepsilon_t$ has four roles (one-sided threshold defining $S$; two-sided thick part; product region threshold; active interval threshold), $\varepsilon_t'$ names three constants, and $\varepsilon_{\mathrm{err}}$ two. Separate symbols would make the order of choices visible.
+\end{enumerate}
+
 \section{What can be cited and what cannot}
 \subsection*{Can be cited as is}
 \begin{description}
@@ -83,6 +99,9 @@ Three points about how to phrase Theorem~\ref{thm:growth}.
 \item[\normalfont\itshape Distinct pseudo-Anosov axes have bounded intersection for $d$] Standard; \Y{} Section~6.3 or the references there. It is a statement about $d$-neighbourhoods and is used only for $d$.
 \item[\normalfont\itshape Strongly contracting sets are Morse for $d$] Quasi-geodesics with endpoints near the set stay near it. \Y{} Proposition~2.4, or Sisto, or Arzhantseva--Cashen--Gruber--Hume. Used once, in Lemma~\ref{lem:217} below, for a $\de$-geodesic seen as a $(1+\kappa,t)$-quasi-geodesic for $d$.
 \item[\normalfont\itshape Existence of three pairwise independent pseudo-Anosovs] Standard.
+\item[\normalfont\itshape Minsky, Extremal length estimates and product regions, Theorem 6.1] With a fixed additive constant, not one tending to $0$.
+\item[\normalfont\itshape Bishop, Quasiconformal mappings of Y-pieces (2002); Alessandrini--Liu--Papadopoulos--Su--Sun, arXiv:1003.0980, Lemma 8.2] Changing pants lengths with twists fixed, all lengths at most $N$: Teichm\"uller distance at most $A(N)\sup|\log(\ell_i/\ell_i')|$, with no lower bound on lengths. Used for the endpoint lemma, in the orientation double cover. Not yet checked: Bishop's original statement, and whether pants with cusps are allowed (needed only for punctured subsurfaces).
+\item[\normalfont\itshape Wolpert's lemma; Bers constant; collar lemma] Standard.
 \item[\normalfont\itshape Arzhantseva--Cashen--Gruber--Hume, arXiv:1601.01897] For context and vocabulary only: sublinear contraction is equivalent to the Morse property, and ``logarithmically contracting'' is their term. Their projection is for the same metric as the balls; ours is not. Nothing in the proofs depends on this paper.
 \end{description}
 \subsection*{Can be cited for the proof, not for the statement}
@@ -147,7 +166,7 @@ $a(n)a(m)\le N^{p_0}\sum_{|j|\le W}a(n+m+T+j)$ with $T,W=O(c\log N)$. Taking $m=
 Status: paper, \texttt{genericity-yang-log.tex} Section~4. Not formalized; it is a short induction and could be.
 
 \medskip
-\noindent\textbf{7. Specialisation.} $X=\teich(\mathcal N_g)$, $S$ the core, $\kappa=\varepsilon_d$. Theorems~\ref{thm:div} and~\ref{thm:growth} follow. $C_0$ is fixed by the three pseudo-Anosovs and a basepoint $o$, which lies in $S$ for all small $\varepsilon_t$, so $c\to0$ as $\varepsilon_t\to0$.
+\noindent\textbf{7. Specialisation.} $X=\teich(\mathcal N_g)$, $S$ the core, $\kappa=\varepsilon_d$. Theorems~\ref{thm:div} and~\ref{thm:growth} follow. $C_0$ is fixed by the three pseudo-Anosovs and a basepoint $o$, which lies in $S$ for all small $\varepsilon_t$, so $c\to0$ as $\varepsilon_d\to0$.
 
 \section{The missing lemma: choosing among three elements}\label{sec:217}
 This replaces Lemma~2 of \texttt{genericity-yang-log.tex}, which rested on the loosely written entry lemma. Setting as in Section~\ref{sec:new}; $A_k=\langle f_k\rangle o$, $\pi_k$ the $d$-projection to $A_k$, $|x|=d_S(o,x)$.
@@ -169,10 +188,10 @@ In step 5 this is applied to $x=g^{-1}o$ and to $x=ho$: some $k$ is good for bot
 
 \section{Points to check while writing}
 \begin{enumerate}
-\item \emph{$(S,\de)$ is a proper geodesic space.} The new section uses $\de$-geodesics and $\de$-nearest points throughout. This should follow from $S$ being closed in $\teich$ and $\de$ being a finite length metric inducing the same topology (Hopf--Rinow), but I did not find it stated in the paper.
+\item \emph{$(S,\de)$ is a proper geodesic space.} The new section uses $\de$-geodesics and $\de$-nearest points throughout. This should follow from $S$ being closed in $\teich$ and $\de$ being a finite length metric inducing the same topology (Hopf--Rinow), but I did not find it stated in the paper. Finiteness and the comparison with $d$ at boundary points use the endpoint lemma of Section~\ref{sec:wc}.
 \item \emph{Annulus bookkeeping in step 1(a).} \Y{} works with annuli of width $\Delta=4M$ and real parameters rounded to integers. The Lean statement is about a sequence $\beta$; the passage from orbit counts to that sequence is on paper only.
 \item \emph{The definition of SCC.} Step 1(a) uses Yang's concave set $O_M$. Check that the paper's ``$s$-concave lattice points'' (\texttt{preliminaries.tex:183}) is the same set for $M=s$, for $\de$-geodesics.
-\item \emph{Which constants depend on $\varepsilon_t$.} Only $c$ multiplies logarithms. The additive constants involve $t$ and the SCC constants and may blow up as $\varepsilon_t\to0$. Theorem~\ref{thm:growth} should not suggest uniformity of $A,B$.
+\item \emph{Which constants depend on $\varepsilon_t$.} Only $c$ multiplies logarithms. The additive constants involve $t$ and the SCC constants and may blow up as $\varepsilon_d\to0$. Theorem~\ref{thm:growth} should not suggest uniformity of $A,B$.
 \item \emph{The paper fixes $\varepsilon_d<(6g-12)^{-2}$.} Theorem~\ref{thm:growth} holds for that value with some finite $r$. Small $r$ needs a further smallness condition on $\varepsilon_t$.
 \item \emph{Isometric embedding into the double cover.} Used to import Minsky's theorem, bounded intersection and the Morse property. The paper already uses it in the current Case (i); nothing new, but three statements now pass through it instead of one.
 \end{enumerate}
@@ -186,7 +205,7 @@ In step 5 this is applied to $x=g^{-1}o$ and to $x=ho$: some $k$ is good for bot
 
 \section{Suggested order of work}
 \begin{enumerate}
-\item \texttt{weak-convex-core.tex}: new definition, lemma and proof (step 2).
+\item \texttt{weak-convex-core.tex}: repair the weak convexity proof (Section~\ref{sec:wc}), then the new definition, lemma and proof (step 2).
 \item New section, steps 1, then 3--6, then 7. Step 1 is independent of the others.
 \item \texttt{entropy-equality.tex:464}: point to Proposition~\ref{prop:div}.
 \item \texttt{preliminaries.tex} paragraph, then introduction and abstract last, once the theorem statements are fixed.

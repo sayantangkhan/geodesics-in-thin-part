@@ -1,0 +1,180 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\newcommand{\teich}{\mathcal{T}}
+\newcommand{\et}{\varepsilon_t}
+\newcommand{\ed}{\varepsilon_d}
+\newcommand{\en}{\varepsilon_n}
+\newcommand{\eb}{\varepsilon_b}
+\newcommand{\eerr}{\varepsilon_{\mathrm{err}}}
+\newcommand{\eent}{\varepsilon_{\mathrm{ent}}}
+\newcommand{\bC}{\mathbf{C}}
+\tikzset{
+  k/.style={draw,rounded corners=2pt,inner sep=3pt,font=\small,align=center},
+  free/.style={k,fill=black!12,very thick},
+  new/.style={k,dashed},
+  d/.style={-{Stealth[length=5pt]},semithick},
+  w/.style={-{Stealth[length=5pt]},semithick,densely dotted}}
+\title{Dependencies between the constants}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent An arrow $a\to b$ means: $b$ is chosen after $a$, and its admissible range depends on $a$. Shaded boxes are free parameters. Dashed boxes are constants of the planned new section. A dotted arrow is a dependence I read off from the proofs but which the paper does not state. Line references are to commit \texttt{eb35c40}.
+
+\noindent\emph{Update, same day: the apparent cycles are resolved in \texttt{circularity.tex}. With the reordering there, $\delta$ is chosen after $\varepsilon_d$ (and is large), and $t$ depends on $\varepsilon_d$ only; the remark below that $t$ grows as $\varepsilon_t$ shrinks is superseded.}
+
+\section{The graph for the paper as it stands}
+
+\begin{center}\hspace*{-8mm}
+\begin{tikzpicture}[x=1cm,scale=0.95,y=1cm]
+\node[free] (g) at (6.5,0) {$g$ (topology)};
+\node[free] (ed) at (0,-1.6) {$\ed$\\[-1pt]\footnotesize $<(6g-12)^{-2}$};
+\node[k] (delta) at (3,-1.6) {$\delta$\\[-1pt]\footnotesize subdivision step};
+\node[k] (etp) at (3,-3.2) {$\et'$\\[-1pt]\footnotesize $2c(\et')/\delta<\ed$};
+\node[k] (et) at (3,-4.8) {$\et$\\[-1pt]\footnotesize defines $S$, $d_{\et}$};
+\node[k] (t) at (0,-4.8) {$t$\\[-1pt]\footnotesize threshold};
+\node[k] (s) at (0,-6.6) {$s$, $W_0$\\[-1pt]\footnotesize thick part};
+\node[k] (vol) at (3,-6.6) {$c(\et)$, $c_1,c_2$\\[-1pt]\footnotesize product region,\\[-2pt]\footnotesize volume};
+\node[k] (act) at (6.3,-6.6) {$\et''$, $M_{\et}$\\[-1pt]\footnotesize active intervals};
+\node[k] (tau) at (3,-8.6) {$\tau$\\[-1pt]\footnotesize random walk step};
+\node[free] (en) at (6.3,-8.6) {$\en$\\[-1pt]\footnotesize net};
+\node[k] (R1) at (3,-10.2) {$R$, $C'$\\[-1pt]\footnotesize counting geodesics};
+\node[free] (eerr1) at (6.3,-10.2) {$\eerr$\\[-1pt]\footnotesize Section 4};
+\node[k] (hgap) at (9.2,-4.8) {$h_{\mathrm{NP}}(\mathcal S)-h$\\[-1pt]\footnotesize entropy gap\\[-2pt]\footnotesize (induction)};
+\node[k] (NV) at (11.7,-4.8) {$N_V$, $K_V$, $K$};
+\node[free] (eb) at (13.8,-4.8) {$\eb$\\[-1pt]\footnotesize bad points};
+\node[k] (bC) at (11.7,-6.6) {$\bC$\\[-1pt]\footnotesize complexity length};
+\node[k] (c) at (11.7,-8.6) {$c$\\[-1pt]\footnotesize linear gap};
+\node[k] (eerr2) at (9.2,-10.2) {$\eerr$, $\eent$\\[-1pt]\footnotesize Sections 5--6};
+\node[k] (R2) at (11.7,-11.6) {$R$\\[-1pt]\footnotesize entropy equality};
+\draw[d] (g) -- (ed);
+\draw[d] (g) -- (NV);
+\draw[d] (ed) -- (etp);
+\draw[d] (delta) -- (etp);
+\draw[d] (etp) -- (et);
+\draw[d] (et) -- (t);
+\draw[d] (ed) -- (t);
+\draw[d] (et) -- (s);
+\draw[d] (et) -- (vol);
+\draw[d] (et) -- (act);
+\draw[w] (vol.north east) to[bend right=40] (et.south east);
+\draw[w] (act.north) to[bend right=35] (et.east);
+\draw[d] (vol) -- (tau);
+\draw[d] (en) -- (tau);
+\draw[d] (en) -- (vol);
+\draw[d] (eerr1) -- (tau);
+\draw[d] (tau) -- (R1);
+\draw[d] (s) |- (R1);
+\draw[d] (hgap) -- (bC);
+\draw[d] (NV) -- (bC);
+\draw[d] (eb) -- (bC);
+\draw[d] (act) -- (bC);
+\draw[d] (bC) -- (c);
+\draw[d] (eb) to[bend left=25] (c.east);
+\draw[d] (c) -- (eerr2);
+\draw[d] (c) -- (R2);
+\draw[d] (eerr2) -- (R2);
+\draw[w] (ed.west) to[out=200,in=180,looseness=1.1] (R1.west);
+\end{tikzpicture}
+\end{center}
+
+\subsection*{Reading the graph}
+\begin{itemize}
+\item \textbf{Free parameters:} $g$; $\ed$; $\en$; and the two parameters sent to $0$ at the end of an argument, $\eerr$ (Section 4) and $\eb$ (Section 5).
+\item \textbf{Weak convexity chain} (\texttt{weak-convex-core.tex:140--195}): $\delta$, then $\et'$ with $2c(\et')/\delta<\ed$, then $\et<\et'$ so that segments of length $\delta(1+\ed)$ between points of $S_{\et'}$ stay in $S_{\et}$, then $t$.
+\item \textbf{Random walk chain} (\texttt{thin-part.tex:297--427}): given $\eerr$, choose $\tau$ so that $\mathfrak s\le4$, the error term $\log(C'\tau)/\tau$ is below $\eerr$, and $2\en/\tau<\eerr/2$; then $R\gg\tau$. $C'$ contains $c(\et)$, $c_g$, and the volume constants.
+\item \textbf{Linear gap chain} (\texttt{linear-gap.tex:596--639}, \texttt{entropy-equality.tex:505--548}): given $\eb$ and the entropy gap $h_{\mathrm{NP}}(\mathcal S)-h$ from the inductive hypothesis, put $d=\eb(h_{\mathrm{NP}}(\mathcal S)-h)$, choose $\bC$ with $K/\bC<d$, get $c$; then $\eerr$ and $\eent$ small compared with $c$; then $R$.
+\end{itemize}
+
+\section{Things the graph exposes}
+\begin{enumerate}
+\item \textbf{The real small parameter is $\ed$, not $\et$.} $\et$ is forced by $\ed$ through $\delta$ and $\et'$. Shrinking $\et$ further with $\ed$ fixed does not improve the multiplicative constant; it only enlarges $t$ (the cost of moving an endpoint from $S_{\et}$ to $S_{\et'}$ grows like $\log(\et'/\et)$). In the plan I wrote ``as $\et\to0$'' for the degree of the polynomial factor; the accurate statement is ``as $\ed\to0$'', which forces $\et\to0$.
+
+\item \textbf{$\et$ receives four smallness conditions} (weak convexity, plus the dotted arrows into $\et$):
+\begin{itemize}
+\item weak convexity for the chosen $\ed$ (\texttt{weak-convex-core.tex:202});
+\item the product region theorem with small enough error $c(\et)$, used for the Margulis function (\texttt{thin-part.tex:190}) and with $c<\en$ in the packing bound (\texttt{entropy-equality.tex:284});
+\item the uniform volume bound (\texttt{appendix.tex:145});
+\item active intervals, ``a small constant we pick later'' (\texttt{linear-gap.tex:99}, \texttt{appendix.tex:312}).
+\end{itemize}
+These are compatible only if weak convexity holds for \emph{every} $\et$ below a threshold. The introduction states it that way; Theorem \texttt{thm:weak-convexity} in Section~3 says ``there exists a $\et$'' and the proof produces one value. The proof does extend to all smaller values (the modified path stays in every larger set $S_{\varepsilon}$, $\varepsilon<\et$, and endpoints are handled by the additive term), with $t$ depending on the value chosen. It would be worth stating the theorem in the ``for all $\et<\et'$'' form and saying that $t=t(\ed,\et)$.
+
+\item \textbf{$\et$ plays four roles under one symbol:} the one-sided threshold that defines $S$; the two-sided threshold that defines the thick part and $W_0$; the product-region threshold; the active-interval threshold. Nothing forces these to be equal. If they are meant to be equal, that is the intersection in item~2.
+
+\item \textbf{$\et'$ names three different constants:} the intermediate threshold in the proof of weak convexity; the lower threshold in the active interval proposition (called $\et''$ in the graph); and the basepoint condition $r_0\in\mathrm{thick}_{\et'}$ in Proposition \texttt{prop:counting-geodesics}.
+
+\item \textbf{$\eerr$ is two unrelated parameters.} In Section~4 it is free and sent to $0$. In Sections~5--6 it is chosen after $c$.
+
+\item \textbf{The choice of $\delta$.} It is chosen ``small enough such that along each segment $[p_i,p_{i+1}]$ at least one one-sided curve stays short throughout'', before $\et'$ is fixed, but ``short'' refers to $\et'$. As written the two choices refer to each other. I think the intended order is: $\delta$ any fixed number below a universal constant (so that a segment of length $\delta$ changes lengths by a bounded factor), then $\et'$. I have not checked that this closes.
+
+\item \textbf{Where $\ed<(6g-12)^{-2}$ is used.} Only at \texttt{thin-part.tex:470--472}, to pass from equality of the undistorted entropies to $h_{\mathrm{NP}}-1<h_{\mathrm{LP}}$ for $d_{\et}$ (dotted arrow from $\ed$). The inequality needed there is of the form $h\cdot\ed<1$ with $h\le 6g-12$ or so; I did not find the computation that gives the square.
+
+\item The source already has a commented-out reminder at \texttt{thin-part.tex:264}: ``Add table of constant dependencies''.
+\end{enumerate}
+
+\section{The constants of the new section}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,scale=0.95]
+\node[free] (f) at (-1,0) {$f_1,f_2,f_3$, $o$};
+\node[free] (ed) at (3.2,0) {$\kappa=\ed$};
+\node[k] (t) at (10,0) {$t$};
+\node[k] (scc) at (12.6,-1.9) {$M=s$, $\omega_O<\delta_\Gamma$\\[-1pt]\footnotesize SCC in $d_{\et}$};
+\node[new] (C0) at (-1,-1.9) {$C_0$, $\rho$\\[-1pt]\footnotesize contraction, bounded\\[-2pt]\footnotesize intersection for $d$};
+\node[new] (c) at (3.2,-1.9) {$c=C_0/\log(1+1/\kappa)$\\[-1pt]\footnotesize $D^*=4C_0(1+\kappa)$};
+\node[new] (add) at (10,-3.8) {$C_1,C_4,C_5,C_6$, $M'$\\[-1pt]\footnotesize additive constants};
+\node[new] (div) at (12.6,-5.6) {$\gamma$, $\theta$, $C'$, $A$\\[-1pt]\footnotesize divergence,\\[-2pt]\footnotesize lower bound};
+\node[new] (TE) at (3.2,-3.8) {$T,E\le 24(1+\kappa)\,c\log N+C$\\[-1pt]\footnotesize spacer length, loss};
+\node[new] (r) at (3.2,-5.6) {$r=K\,\delta_\Gamma\,c$\\[-1pt]\footnotesize degree of polynomial factor};
+\node[new] (B) at (8.6,-5.6) {$B$\\[-1pt]\footnotesize upper bound constant};
+\draw[d] (f) -- (C0);
+\draw[d] (C0) -- (c);
+\draw[d] (ed) -- (c);
+\draw[d] (C0.south) |- (3.2,-7.0) -| (11,-4.6) -- (add.south -| 11,0);
+\draw[d] (ed) -- (add.north west);
+\draw[d] (t) -- (add);
+\draw[d] (scc) -- (div);
+\draw[d] (c) -- (TE);
+\draw[d] (add) -- (TE);
+\draw[d] (TE) -- (r);
+\draw[d] (scc.south west) -- (r.north east);
+\draw[d] (add) -- (B);
+\draw[d] (r) -- (B);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+\item $C_0$ and $\rho$ depend only on the three pseudo-Anosovs and the basepoint, all fixed before $\ed$. So $c\to0$ as $\ed\to0$. This is the only route by which the degree $r$ becomes small, since $\delta_\Gamma\le h_{\teich}$ is bounded.
+\item $t$ and the SCC data ($s$, $\omega_O$) enter only additive constants, hence only $A$ and $B$, not $r$. They depend on $\et$ and are not uniform as $\ed\to0$.
+\item The divergence and lower bound constants do not depend on $C_0$ or $\kappa$ at all: that part uses SCC only.
+\item $o$ must lie in $S$. It does for every small $\et$ once it is fixed, because $S$ grows as $\et$ shrinks.
+\end{itemize}
+
+\section{Table}
+\renewcommand{\arraystretch}{1.2}
+\noindent{\small\begin{tabular}{@{}lllp{0.3\textwidth}@{}}
+constant & direction & chosen after & where\\\hline
+$\ed$ & small, free & $g$ & \texttt{weak-convex-core.tex:202}\\
+$\delta$ & small & (see item 6) & \texttt{weak-convex-core.tex:179}\\
+$\et'$ & small & $\ed,\delta$ & \texttt{weak-convex-core.tex:179}\\
+$\et$ & small & $\et',\delta,\ed$; items 2--3 & \texttt{weak-convex-core.tex:183}\\
+$t$ & large & $\ed,\et,\et'$ & \texttt{weak-convex-core.tex:190}\\
+$\en$ & free & -- & \texttt{thin-part.tex:79}\\
+$s$ & fixed & $\et$ & \texttt{preliminaries.tex:186}\\
+$c(\et)$, $c_1$, $c_2$, $c_g$, $c'$ & fixed & $\et,\en,g$ & \texttt{thin-part.tex:190}\\
+$\eerr$ (Section 4) & small, free, $\to0$ & -- & \texttt{thin-part.tex:297}\\
+$\tau$ & large & $\eerr,\en,C',B$ & \texttt{thin-part.tex:354, 403}\\
+$R$ (Section 4) & large & $\tau,\eerr$ & \texttt{thin-part.tex:427}\\
+$N_V,K_V,K$ & fixed & topology & \texttt{linear-gap.tex:100}\\
+$\et''$, $M_{\et}$ & fixed & $\et$ & \texttt{appendix.tex:312}\\
+$\eb$ & small, free, $\to0$ & -- & \texttt{entropy-equality.tex:220}\\
+$h$ & between & entropy gap for $V$ & \texttt{linear-gap.tex:601}\\
+$\bC$ & large & $K,\eb,h$ & \texttt{linear-gap.tex:639}\\
+$c$ (linear gap) & small & $\eb,h,\bC$ & \texttt{linear-gap.tex:548}\\
+$\eerr$ (Sections 5--6), $\eent$ & small & $c$ & \texttt{entropy-equality.tex:542}\\
+$R$ (Sections 5--6) & large & $\bC,c,\eerr$ & \texttt{entropy-equality.tex:546}\\
+$n$ (power of $\kappa$), $\varepsilon$ & large, small & $V$ & \texttt{entropy-equality.tex:436}
+\end{tabular}}
+\end{document}
