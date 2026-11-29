@@ -133,13 +133,16 @@ The point of the proof: the curves being raised are Fenchel--Nielsen coordinates
 \subsection*{Use in weak convexity}
 Take $\rho=e^{2\delta(1+\ed)}$, so that $S_{\rho\et}=S_{\et'}$. The additive term $t$ is then bounded by $2A\log\rho=4A\delta(1+\ed)$ plus the constants of the chain argument: it depends on $\ed$ only. The extra smallness condition is $\et\le\varepsilon_M\rho^{-(1+2A)}$, one more upper bound on $\et$.
 
-\subsection*{What I have not checked}
+\subsection*{Bishop's statement, checked against the published paper}
+Bishop, Rev.\ Mat.\ Iberoam.\ 18 (2002), 627--652, Theorem~1.1 and Lemma~6.2 (the lemma is the more general form):
 \begin{itemize}
-\item I read [ALPSS] (ar5iv text), not Bishop's paper. [ALPSS] state Bishop's theorem for pairs of pants with geodesic boundary and say the general case of their Theorem~3.3 follows from Bishop's Theorem~1.1 by repeated application.
-\item \emph{Cusps.} [ALPSS] Section~8 does not discuss pants with cusps. For closed $\mathcal N_g$ this is irrelevant. It matters if weak convexity is needed for punctured subsurfaces in the induction; then check whether Bishop's theorem allows boundary length $0$ for the boundaries whose length is not being changed (I expect so, but have not seen the statement).
-\item The twist convention in [ALPSS] Lemma~8.2 (``same twists'') should be matched with the one used for the lift of a one-sided curve.
-\item [ALPSS] has a visibly wrong explicit formula in the proof of their twist lemma (8.3). We do not use that lemma.
+\item $Y_1,Y_2$ are $L$-bounded \emph{generalized} $Y$-pieces, i.e.\ boundary components are closed geodesics of length at most $L$ or punctures (``punctures count as length zero''), with boundary lengths $(a_1,b_1,c_1)$ and $(a_2,b_1,c_1)$, and $\epsilon=|\log(a_1/a_2)|\le2$.
+\item Conclusion: a quasiconformal map $Y_1\to Y_2$ with $K\le1+C\epsilon$, $C=C(L)$, affine on each boundary component (isometric on the two unchanged ones, scaling by $a_2/a_1$ on the third).
+\item The case with punctures is obtained in the proof of Lemma~6.2 by a limit of non-degenerate pieces. So cusps are covered, and there is no lower bound on lengths.
 \end{itemize}
+So the worry about punctured subsurfaces is settled. Only one boundary length changes at a time and $\epsilon\le2$; several curves and larger ratios are handled by composing, which is what [ALPSS] Theorem~3.3 and Lemma~8.2 do. Because the map is affine on the boundary, it commutes with the antipodal self-gluing of a boundary component, so for a one-sided curve the estimate can also be applied directly on $\mathcal N$ without passing to the double cover.
+
+Remaining small points: the twist convention in [ALPSS] Lemma~8.2 (``same twists'') should be matched with the one used in the paper, and [ALPSS] has a visibly wrong explicit formula in the proof of their twist lemma (8.3), which we do not use.
 
 \section{Summary of proposed changes to the weak convexity section}
 \begin{enumerate}
