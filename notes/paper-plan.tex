@@ -1,0 +1,194 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref,array}
+\newcommand{\teich}{\mathcal{T}}
+\newcommand{\de}{d_{\varepsilon_t}}
+\newcommand{\mcg}{\mathrm{MCG}}
+\newcommand{\Y}{\textbf{[Y]}}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}[lemma]{Proposition}
+\theoremstyle{definition}\newtheorem*{defn}{Definition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\title{Plan for the revision: logarithmic contraction and its counting consequences}
+\date{29 November 2026}
+\begin{document}
+\sloppy
+\maketitle
+
+\noindent\emph{Purpose.} This describes what changes in the paper, what can be cited, and what has to be proved in a new section. It does not contain the new text. File and line references are to the repository at commit \texttt{2735438}. \Y{} denotes Yang, \emph{Statistically convex-cocompact actions of groups with contracting elements} (the paper's \texttt{10.1093/imrn/rny001}).
+
+\section{Summary}
+\begin{itemize}
+\item The technical core (weak convexity, complexity length, entropy equality, statistical convex-cocompactness in $\de$) is unchanged, with \textbf{one exception}: the proof of Lemma \texttt{lem:entropy-inequality} cites \Y{} Corollary~5.4 (line 464 of \texttt{entropy-equality.tex}), whose hypothesis includes a contracting element for the metric in use. That citation has to be replaced by the divergence statement of the new section, which needs no contraction. I had not flagged this before; see Section~\ref{sec:core}.
+\item Lemma \texttt{lem:strongly-contract-class}(i) becomes ``pseudo-Anosovs are logarithmically contracting'', with a half-page proof.
+\item A new section proves three things: divergence at the critical exponent, the lower bound $A e^{hR}$, and the upper bound $BR^{p}e^{hR}$. About four to five pages.
+\item In the introduction and abstract: purely exponential growth is replaced by the two-sided bound with a polynomial factor; exponential genericity and the Hopf--Tsuji--Sullivan theorem are removed; the sentences that say Yang's and Coulon's theorems apply are rewritten.
+\item Every step of the new section now has a proof on paper. The last missing piece, the logarithmic version of \Y{} Lemma~2.17, is proved in Section~\ref{sec:217} below. The parts checked in Lean are listed in Section~\ref{sec:new}.
+\end{itemize}
+
+\section{The statements the paper would make}
+Notation: $d$ is the Teichm\"uller metric, $S$ the weak convex core, $\de$ its path metric, $\kappa=\varepsilon_d$ and $t$ the constants of weak convexity, so $d\le\de\le(1+\kappa)d+t$ on $S$. $h=h(\varepsilon_t)$ is the critical exponent of $\mcg(\mathcal N_g)$ for $\de$.
+
+\begin{defn}
+An infinite order $\gamma$ is \emph{logarithmically contracting} if for some $p\in S$ the orbit $\{\gamma^ip\}$ is quasi-isometrically embedded in $(S,\de)$, and there are $c,C$ such that every $\de$-ball of radius $R$ disjoint from the orbit has projection to the orbit of diameter at most $c\log R+C$.
+\end{defn}
+The projection here is the nearest point projection for $d$. The $\de$-nearest point projection differs from it by at most $c\log^+\!\de(x,\text{orbit})+C$ (Lemma ``nearest points'' in \texttt{notes/entry-lemma.tex}), so the definition does not depend on this choice up to changing $c$ by a factor of $2$. Worth one remark in the paper.
+
+\begin{lemma}[replaces \texttt{lem:strongly-contract-class}]
+(i) Every pseudo-Anosov is logarithmically contracting, with $c=2C_0/\log(1+1/\varepsilon_d)$, where $C_0$ is its contraction constant for the Teichm\"uller metric.
+(ii) If $\gamma$ leaves a two-sided curve invariant, it is not logarithmically contracting.
+\end{lemma}
+Part (ii) is the existing Case (ii): the balls constructed there have projection of diameter $2R-c'$, which is linear in $R$. The existing argument should say which projection it uses.
+
+\begin{theorem}[Divergence]\label{thm:div}
+The Poincar\'e series of $\mcg(\mathcal N_g)$ for $\de$ diverges at $h$.
+\end{theorem}
+\begin{theorem}[Growth]\label{thm:growth}
+There are $A,B>0$ and $r\ge0$ such that for $R\ge1$
+\[ A\,e^{hR}\ \le\ \#\bigl(\mcg(\mathcal N_g)p\cap B_R(p)\bigr)\ \le\ B\,R^{r}\,e^{hR}. \]
+Moreover $r\le K\,h\,C_0/\log(1+1/\varepsilon_d)$ for an absolute constant $K$, where $C_0$ depends only on a fixed choice of three independent pseudo-Anosovs. In particular for every $r_0>0$ the bound holds with $r=r_0$ once $\varepsilon_t$ is small enough.
+\end{theorem}
+Three points about how to phrase Theorem~\ref{thm:growth}.
+\begin{itemize}
+\item It is a family of statements, one for each $\varepsilon_t$: the metric, $h$, $A$ and $B$ all depend on $\varepsilon_t$. ``Arbitrarily small degree'' means small for small $\varepsilon_t$, not for a fixed metric.
+\item The decay of $r$ is slow, like $1/\log(1/\varepsilon_d)$. $h$ stays bounded because $\de\ge d$ gives $h\le h_{\teich}$.
+\item With the constants as in the notes $K$ is of order $100$. It has not been optimised and I would not print a value.
+\end{itemize}
+
+\section{Changes outside the new section}\label{sec:core}
+\begin{description}
+\item[\normalfont \texttt{main.tex:22} (abstract)] Replace ``purely exponential \dots{} exponentially generic \dots{} ergodic'' by: the Poincar\'e series diverges at the critical exponent and orbit growth is exponential up to a polynomial factor of small degree. Drop ``Combined with results of Coulon and Yang''.
+\item[\normalfont \texttt{introduction.tex:81--82}] ``Bounded diameter'' and ``strongly contracting'' become $O(\log R)$ and ``logarithmically contracting''. Say why strong contraction does not follow: it is not invariant under $(1+\varepsilon_d)$-bilipschitz change.
+\item[\normalfont \texttt{introduction.tex:84--86}] Yang's and Coulon's theorems need a strongly contracting element, so they are not available. Say that the counting arguments of \Y{} are redone with logarithmic error terms in the new section.
+\item[\normalfont \texttt{introduction.tex:88--94}] Purely exponential growth $\to$ Theorem~\ref{thm:growth}.
+\item[\normalfont \texttt{introduction.tex:96--108}] Exponential genericity (\texttt{thm:pure-exponential}): remove. Line 126 derives divergence from it; that sentence goes too, replaced by Theorem~\ref{thm:div} as a theorem in its own right.
+\item[\normalfont \texttt{introduction.tex:110--158}] Hopf--Tsuji--Sullivan (\texttt{thm:hts-dichotomy}) and the remark on horofunction versus Thurston boundary: remove, or cut down to a question (is $\nu\otimes\nu$ ergodic? is the radial limit set of full measure?). Only item (i) survives, as Theorem~\ref{thm:div}.
+\item[\normalfont \texttt{introduction.tex:153}] Question \texttt{ques:full-scc}. Choi--Kim answer it for $g+p>3$. How to refer to their draft is your call.
+\item[\normalfont \texttt{introduction.tex:241, 267}] ``If we can upgrade ergodicity \dots{} to mixing'' and ``our results suggest that the action on $\mathbb{P}\mathcal{ML}^+$ is ergodic'': these lean on the removed theorem and need rewording as open questions.
+\item[\normalfont \texttt{preliminaries.tex:168, 204--207}] The paragraph says Yang gives divergence and Coulon then gives finiteness of BMS and ergodicity. Keep the first half with the correct attribution (divergence needs only SCC, see below); remove or soften the second.
+\item[\normalfont \texttt{weak-convex-core.tex: 209--245}] New definition, new statement, new proof of Case (i). The split ``axis inside or outside $S$'' disappears: use the orbit $\{\gamma^ip\}$, $p\in S$, which lies in $S$ and is strongly contracting for $d$ because it is at bounded Hausdorff distance from the axis. The citation of Sisto for quasi-isometry invariance goes (that is the false step).
+\item[\normalfont \texttt{entropy-equality.tex:464}] \Y{} Corollary~5.4 reads ``Any SCC action \emph{with a contracting element} is of divergent type''. It is applied to $\mcg(V)$ acting on the core of $\teich(V)$ with $\de$, where $V$ may be non-orientable. Replace by a reference to the divergence proposition of the new section (Proposition~\ref{prop:div} below).
+\item[\normalfont \texttt{entropy-equality.tex:436}] \Y{} Proposition~6.6 (free product of $\kappa^n$ and $\mcg(V)$). Not affected by the fix: being a free product does not depend on the metric. Independently of the fix, the proposition as stated in \Y{} is for orientable surfaces and a torsion-free reducible subgroup, so the citation needs a sentence (double cover, finite index subgroup).
+\end{description}
+
+\medskip
+\noindent\emph{No circularity.} Proposition~\ref{prop:div} is a statement about any proper action on a geodesic space with a statistically convex-cocompact orbit. In Lemma \texttt{lem:entropy-inequality} it is applied to $V$, for which SCC is the inductive hypothesis. So the new section can sit at the end of the paper and be referred to forwards, provided the proposition is stated in that generality. If you prefer no forward reference, the proposition and its half-page proof fit in \texttt{preliminaries.tex} after the definition of SCC.
+
+\section{What can be cited and what cannot}
+\subsection*{Can be cited as is}
+\begin{description}
+\item[\normalfont\itshape Minsky, \emph{Quasi-projections in Teichm\"uller space}] Pseudo-Anosov axes are strongly contracting for $d$ (orientable case; pass to the double cover, as the paper already does).
+\item[\normalfont\itshape Distinct pseudo-Anosov axes have bounded intersection for $d$] Standard; \Y{} Section~6.3 or the references there. It is a statement about $d$-neighbourhoods and is used only for $d$.
+\item[\normalfont\itshape Strongly contracting sets are Morse for $d$] Quasi-geodesics with endpoints near the set stay near it. \Y{} Proposition~2.4, or Sisto, or Arzhantseva--Cashen--Gruber--Hume. Used once, in Lemma~\ref{lem:217} below, for a $\de$-geodesic seen as a $(1+\kappa,t)$-quasi-geodesic for $d$.
+\item[\normalfont\itshape Existence of three pairwise independent pseudo-Anosovs] Standard.
+\item[\normalfont\itshape Arzhantseva--Cashen--Gruber--Hume, arXiv:1601.01897] For context and vocabulary only: sublinear contraction is equivalent to the Morse property, and ``logarithmically contracting'' is their term. Their projection is for the same metric as the balls; ours is not. Nothing in the proofs depends on this paper.
+\end{description}
+\subsection*{Can be cited for the proof, not for the statement}
+\begin{description}
+\item[\normalfont\itshape \Y{} Lemma 4.2 and the Remark after Lemma 4.3] The cutting inequality for annuli. The proof uses only that the space is geodesic and the action proper; \Y{} Corollary~4.5 says so explicitly. But the paper's standing assumptions include a contracting element, so cite it as ``the proof of'' or reprove it (half a page).
+\item[\normalfont\itshape Dal'bo--Peign\'e--Picaud--Sambusetti, Lemma 4.3] The sequence lemma that turns the cutting inequality into divergence. \Y{} cites it. It is ten lines and is checked in Lean, so it can also just be proved.
+\end{description}
+\subsection*{Cannot be cited (hypothesis fails); templates only}
+\begin{description}
+\item[\normalfont\itshape \Y{} Theorem B (purely exponential growth), Proposition 5.2, Lemma 2.17, Corollary 5.4] All assume a contracting element for the acting metric. Proposition~5.2 and Lemma~2.17 are the templates for the extension lemma below.
+\item[\normalfont\itshape Yang, \emph{Genericity of contracting elements}, Theorem 1.4] Same. The proof also does not survive logarithmic errors: a barrier of fixed length no longer forces an element to be contracting (\texttt{notes/genericity-yang-log.tex}, Section~5).
+\item[\normalfont\itshape Coulon, both papers] Same. Not attempted with logarithmic errors.
+\item[\normalfont\itshape Choi, arXiv:2408.00603] Weakly contracting isometries, but for Cayley graphs and cocompact actions, and it gives genericity, not growth or divergence. Related work only.
+\end{description}
+\subsection*{Not found in the literature}
+Any orbit counting, divergence, or Hopf--Tsuji--Sullivan statement under a Morse or logarithmic contraction hypothesis for a non-cocompact action. So the upper bound in Theorem~\ref{thm:growth} has to be proved in the paper.
+
+\section{Outline of the new section}\label{sec:new}
+Suggested title as you proposed: \emph{Consequences of statistical convex-cocompactness and logarithmic contraction}. I recommend writing the whole section for an abstract setting and specialising at the end:
+
+\smallskip
+\noindent\emph{Setting.} $(X,d)$ a proper geodesic space, $S\subset X$ closed and $G$-invariant with a geodesic metric $d_S$, $d\le d_S\le(1+\kappa)d+t$; $G$ acts properly on both; the action on $(S,d_S)$ is SCC; $G$ contains three pairwise independent elements whose orbits are $C_0$-strongly contracting for $d$ with bounded intersection for $d$. Put $c=C_0/\log(1+1/\kappa)$.
+
+\smallskip
+The subsections, in dependency order. ``Lean'' means the named statement in \texttt{lean/ThinPart/} is proved with no \texttt{sorry}; ``paper'' means proved in the note cited, not formalized.
+
+\medskip
+\noindent\textbf{1. Divergence and the lower bound} (uses SCC only; one page).
+\begin{prop}\label{prop:div}
+If $G$ acts properly on a geodesic space with an SCC orbit, with critical exponent $\delta$, then the Poincar\'e series diverges at $\delta$, and $\#\{g: |g|\le n\}\ge A e^{\delta n}$.
+\end{prop}
+Steps: (a) cutting inequality $b(n+m)\le C\sum_{i,j}b(n-i)e^{-\gamma(i+j)}b(m-j)$ with $b(n)=a(n)e^{-\delta n}$; this is \Y{} Lemma~4.2 for annuli. (b) Smoothing $\beta(n)=\sum_ib(n-i)e^{-\theta i}$ gives $\beta(n+m)\le C'\beta(n)\beta(m)$. (c) Hence $\beta(n)\ge1/C'$ for all $n$.
+Status: (a) checked against Yang's text; (b) paper, \texttt{log-contraction.tex} Section~3; (c) Lean, \texttt{submult\_lower\_bound} and \texttt{not\_summable\_of\_submult}.
+
+The pointwise lower bound is not in \Y{} without contraction: there it is obtained by comparison with the upper bound. Step (c) replaces that comparison, which is why this proposition is worth proving in full instead of citing.
+
+\medskip
+\noindent\textbf{2. Logarithmic contraction} (half a page). A $d_S$-ball of radius $R$ disjoint from a $C_0$-strongly contracting set has $d$-projection of diameter at most $2c\log R+C_1$. Proof by stages: each stage covers the fraction $1/(1+\kappa)$ of the remaining radius and moves the projection by at most $C_0$.
+Status: Lean, \texttt{stage\_bound} and \texttt{log\_contraction}. This is also the proof of Lemma \texttt{lem:strongly-contract-class}(i), so it could live in \texttt{weak-convex-core.tex} and be quoted here.
+
+\medskip
+\noindent\textbf{3. Geodesics with far-apart projections pass near the set} (one and a half pages). With $D^*=4C_0(1+\kappa)$, $h=d(\cdot,A)$, $D_x=d_S(x,A)$:
+\begin{itemize}
+\item[(a)] a $d_S$-geodesic from $x$ to $y$ with $h\ge D^*$ throughout has $d(\pi x,\pi y)\le3c(\log^+D_x+\log^+D_y)+C_4$;
+\item[(b)] otherwise its first and last points in $\{h\le D^*\}$ project within $3c\log^+D_x+C_5$ of $\pi x$ and $3c\log^+D_y+C_5$ of $\pi y$;
+\item[(c)] its length is at least that of the three-leg route through $A$ minus $2(E_x+E_y)$.
+\end{itemize}
+Status: paper, complete, \texttt{notes/entry-lemma.tex}. Lean for the two arithmetic steps (\texttt{far\_path\_projection}, \texttt{entry\_arith}); the assembly is not formalized.
+
+\medskip
+\noindent\textbf{4. Choosing among three elements} (half a page). Lemma~\ref{lem:217} below. Status: paper, this note.
+
+\medskip
+\noindent\textbf{5. Extension lemma with logarithmic loss} (one page). For $|g|\le n$, $|h|\le m$, $N=n+m$ there is $k\in\{1,2,3\}$ such that, with $\ell$ least with $d(o,f_k^\ell o)>12c\log N+C$ and $w=gf_k^\ell h$,
+\[ |g|+|h|+|f_k^\ell|-E\ \le\ |w|\ \le\ |g|+|h|+|f_k^\ell|,\qquad E\le24(1+\kappa)c\log N+C, \]
+and every geodesic $[o,wo]$ passes within $E$ of $go$. Hence $(g,h)\mapsto w$ has multiplicity at most $N^{p_0}$, $p_0=O(\delta c)$: $go$ lies in a ball of radius $O(E)$ about a point of $[o,wo]$ determined by $|g|$, and that ball contains at most $C_\eta e^{(\delta+\eta)O(E)}$ orbit points.
+Status: paper, from 3(c) and 4; \texttt{entry-lemma.tex} Remark~(3) and \texttt{genericity-yang-log.tex} Section~4.
+
+\medskip
+\noindent\textbf{6. The upper bound} (half a page). Step 5 gives
+$a(n)a(m)\le N^{p_0}\sum_{|j|\le W}a(n+m+T+j)$ with $T,W=O(c\log N)$. Taking $m=n$ and iterating: if $\log a(n_0)-\delta n_0>r\log(6n_0)$ for some $n_0$ then the growth rate exceeds $\delta$. So $a(n)\le(6n)^re^{\delta n}$, $r=O(\delta c)$.
+Status: paper, \texttt{genericity-yang-log.tex} Section~4. Not formalized; it is a short induction and could be.
+
+\medskip
+\noindent\textbf{7. Specialisation.} $X=\teich(\mathcal N_g)$, $S$ the core, $\kappa=\varepsilon_d$. Theorems~\ref{thm:div} and~\ref{thm:growth} follow. $C_0$ is fixed by the three pseudo-Anosovs and a basepoint $o$, which lies in $S$ for all small $\varepsilon_t$, so $c\to0$ as $\varepsilon_t\to0$.
+
+\section{The missing lemma: choosing among three elements}\label{sec:217}
+This replaces Lemma~2 of \texttt{genericity-yang-log.tex}, which rested on the loosely written entry lemma. Setting as in Section~\ref{sec:new}; $A_k=\langle f_k\rangle o$, $\pi_k$ the $d$-projection to $A_k$, $|x|=d_S(o,x)$.
+
+\begin{lemma}\label{lem:217}
+There is $C_6$ such that for every $x\in S$ at most one $k\in\{1,2,3\}$ satisfies
+$d(o,\pi_kx)>3c\log^+|x|+C_6$.
+\end{lemma}
+\begin{proof}
+Let $\sigma$ be a $d_S$-geodesic from $x$ to $o$. It is $1$-Lipschitz for $d$ and $d(\sigma(s),\sigma(s'))\ge(|s-s'|-t)/(1+\kappa)$, so it is a $(1+\kappa,t)$-quasi-geodesic for $d$. Let $M$ be the Morse constant, for such quasi-geodesics with endpoints within $D^*$ of a $C_0$-strongly contracting set, and let $\rho$ bound the $d$-diameter of $N_M(A_i)\cap N_M(A_j)$ for $i\ne j$. Take $C_6=C_5+D^*+\rho+1$.
+
+Suppose $k$ satisfies the inequality. Apply step 3(b) to $\sigma$ and $A_k$, with $y=o\in A_k$, so $D_y=0$ and $\pi_ky=o$, and $D_x\le|x|$. The hypothesis of 3(b) holds since $C_6>C_4$. So $\sigma$ has a first point $e_k$ with $d(e_k,A_k)\le D^*$, and $d(\pi_kx,\pi_ke_k)\le3c\log^+|x|+C_5$. Therefore
+\[ d(e_k,o)\ \ge\ d(\pi_ke_k,o)-D^*\ >\ C_6-C_5-D^*\ >\ \rho. \]
+The part of $\sigma$ from $e_k$ to $o$ is a quasi-geodesic for $d$ with endpoints within $D^*$ of $A_k$, so it lies in $N_M(A_k)$.
+
+If two indices, say $1$ and $2$, satisfy the inequality, let $e_2$ be the later of $e_1,e_2$ along $\sigma$. Then the part of $\sigma$ from $e_2$ to $o$ lies in $N_M(A_1)\cap N_M(A_2)$ and contains two points at $d$-distance more than $\rho$, a contradiction.
+\end{proof}
+In step 5 this is applied to $x=g^{-1}o$ and to $x=ho$: some $k$ is good for both, since each excludes at most one index. That gives $P,Q\le3c\log^+N+C_6$ in 3(c).
+
+\section{Points to check while writing}
+\begin{enumerate}
+\item \emph{$(S,\de)$ is a proper geodesic space.} The new section uses $\de$-geodesics and $\de$-nearest points throughout. This should follow from $S$ being closed in $\teich$ and $\de$ being a finite length metric inducing the same topology (Hopf--Rinow), but I did not find it stated in the paper.
+\item \emph{Annulus bookkeeping in step 1(a).} \Y{} works with annuli of width $\Delta=4M$ and real parameters rounded to integers. The Lean statement is about a sequence $\beta$; the passage from orbit counts to that sequence is on paper only.
+\item \emph{The definition of SCC.} Step 1(a) uses Yang's concave set $O_M$. Check that the paper's ``$s$-concave lattice points'' (\texttt{preliminaries.tex:183}) is the same set for $M=s$, for $\de$-geodesics.
+\item \emph{Which constants depend on $\varepsilon_t$.} Only $c$ multiplies logarithms. The additive constants involve $t$ and the SCC constants and may blow up as $\varepsilon_t\to0$. Theorem~\ref{thm:growth} should not suggest uniformity of $A,B$.
+\item \emph{The paper fixes $\varepsilon_d<(6g-12)^{-2}$.} Theorem~\ref{thm:growth} holds for that value with some finite $r$. Small $r$ needs a further smallness condition on $\varepsilon_t$.
+\item \emph{Isometric embedding into the double cover.} Used to import Minsky's theorem, bounded intersection and the Morse property. The paper already uses it in the current Case (i); nothing new, but three statements now pass through it instead of one.
+\end{enumerate}
+
+\section{What is given up, and what could be said about it}
+\begin{itemize}
+\item \emph{Exponential genericity in $\de$.} Not proved. Two routes exist and neither is free: a direct count needs a centre lemma for conjugates of reducibles and a growth gap for curve stabilisers (\texttt{notes/genericity-direct.tex}); transfer from the Teichm\"uller metric needs Choi--Kim's theorem. If you want to mention genericity at all, a remark attributing the Teichm\"uller-metric statement to Choi--Kim is the honest form.
+\item \emph{Ergodicity and the rest of Hopf--Tsuji--Sullivan.} Would need a shadow lemma, which under logarithmic contraction holds at best up to polynomial factors. Not attempted. Best stated as a question.
+\item \emph{Strong contraction in $\de$.} Open. It could be recorded as a question next to \texttt{ques:full-scc}; the corridor model (\texttt{notes/s05-question.tex}) shows it does not follow from weak convexity and Minsky's theorem alone.
+\end{itemize}
+
+\section{Suggested order of work}
+\begin{enumerate}
+\item \texttt{weak-convex-core.tex}: new definition, lemma and proof (step 2).
+\item New section, steps 1, then 3--6, then 7. Step 1 is independent of the others.
+\item \texttt{entropy-equality.tex:464}: point to Proposition~\ref{prop:div}.
+\item \texttt{preliminaries.tex} paragraph, then introduction and abstract last, once the theorem statements are fixed.
+\end{enumerate}
+\end{document}
